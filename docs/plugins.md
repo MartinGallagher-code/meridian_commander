@@ -12,7 +12,7 @@ still switches panes while a plug-in is open.
 
 ## Commands without typing (`F2`)
 
-Most plug-ins take a small vocabulary — `status`, `log`, `diff`, `zip`, `trim` —
+Most plug-ins take a small vocabulary — `follow`, `verify`, `zip`, `trim` —
 rather than free text. Press **`F2`** inside one and it lists what it can do,
 each entry on its own letter, with a one-line description. Pick one and it
 runs; nothing is typed.
@@ -20,7 +20,7 @@ runs; nothing is typed.
 Commands that need more ask for it the same way rather than making you spell it
 out:
 
-- a **file** argument (`tail`, `git diff`, `verify`) offers the other pane's
+- a **file** argument (`tail`, `verify`) offers the other pane's
   listing, with an *everything* row for the commands that also work bare;
 - a **fixed choice** (`case lower|upper|title`) offers the choices;
 - a **column** (`col`, `drop`, `split`) offers the table's own column names,
@@ -30,8 +30,8 @@ out:
 
 Typing still works exactly as it always did; the menu just builds the same line
 for you. Plug-ins whose input is genuinely free text (Find, Grep, JSON push,
-Run remote script) have no menu, and the four that already run on keys
-(Terminal, Processes, Containers, Provost data) never needed one.
+Run remote script) have no menu, and the five that run on keys
+(Terminal, Processes, Containers, Git, Provost data) never needed one.
 
 ## Built-in plug-ins
 
@@ -74,17 +74,22 @@ Run remote script) have no menu, and the four that already run on keys
   grows (`follow`, like `tail -f`), from whichever pane it lives on.
 - **Inspect file** — identify the other pane's cursor file from its magic
   bytes and show an offset/hex/ASCII dump of its start.
-- **Git** — a local pane's repository at a glance and the everyday workflow
-  over it. The pane opens on a summary — branch, upstream, how far ahead or
-  behind, what is staged, the last commit, the stash, and a warning when a
-  merge or rebase is half-finished — with the changed files listed under it,
-  and redraws after every command that can change it (Enter alone redraws).
-  On top of `log`, `diff`, `add`, `unstage`, `branch` and `commit` it has
-  `switch` (the F2 menu offers the branches), `stash`/`pop`, and the network
-  commands `fetch`, `pull` and `push`. `push` on a branch with no upstream
-  sets one rather than telling you to retype the command. Switching branches
-  or pulling reloads the file pane next door, which is otherwise showing a
-  tree that no longer exists.
+- **Git** — the other pane's repository on keys, as four lists one key
+  apart. **Changes** opens on a summary — branch, upstream, how far ahead or
+  behind, the last commit, the stash, and a warning when a merge or rebase is
+  half-finished — over the changed files, grouped as conflicted, staged, not
+  staged and untracked: `Space` stages or unstages the file (or a whole
+  group), `a` stages everything, `Enter` shows its diff, `d` discards its
+  changes after asking, `e` edits it, `c` commits with a message, `C` commits
+  in the editor and `A` amends. **Branches** (`b`): `Enter` switches, `n`
+  makes one, `m` merges, `F8` deletes (never forced). **Log** (`l`): `Enter`
+  opens a commit, with its files and each one's diff. **Stash** (`s`): show,
+  pop, drop, and `S` stashes. `f`, `u` and `P` fetch, pull and push in the
+  background, and offer the pane's terminal when git needs to ask for a
+  credential or passphrase; the first push of a branch sets its upstream.
+  `:` takes any git command, the old typed words included. Every change
+  reloads the file pane next door. Local panes only. See
+  [Git](usage.md#git-a-repository-on-keys) in the usage guide.
 - **Provost data** — browse a [provost](https://pypi.org/project/provost/)
   store from the other pane's location: datasets as aligned, scrollable,
   filterable tables; the capture log (`l`), each capture with its metadata and
