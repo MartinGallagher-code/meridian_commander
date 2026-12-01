@@ -12,6 +12,55 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [1.31.0] — 2026-12-01
+
+### Changed
+
+- **The Git plug-in runs on keys.** It was a prompt to type git's verbs
+  into; it is now a pane of lists with a cursor, the way Containers and
+  Processes work, over the repository the other pane is in. (MC-037)
+  - **Changes**, where it opens: the summary it already had (branch,
+    upstream, ahead/behind, remote, last commit, stash, a half-finished
+    merge or rebase) over every changed file, grouped as conflicted, staged,
+    not staged and untracked. `Space` stages or unstages the file under the
+    cursor (on a heading, the whole group; on a conflicted file, marks it
+    resolved), `a` stages everything, `Enter` shows its diff (staged or not,
+    as the row is; a new file as all added), `d` discards its changes after
+    a question that names it, `e` opens it in the editor. `c` commits what is
+    staged with a one-line message, `C` commits in the editor in the pane's
+    terminal, and `A` amends the last commit, keeping its message unless you
+    change the subject, and warning when it is already pushed.
+  - **Branches** (`b`): local and remote, with upstream and ahead/behind.
+    `Enter` switches (a remote branch gets a local one following it), `n`
+    makes one from HEAD, `m` merges one into the current branch, and `F8`
+    deletes one after asking, with `git branch -d` only: an unmerged branch
+    is refused, never forced.
+  - **Log** (`l`): the commits with the graph. `Enter` opens one, with its
+    message and the files it changed; `Enter` on a file shows its diff in
+    that commit. It reads 200 commits and more when the cursor reaches the
+    end.
+  - **Stash** (`s`): `Enter` shows an entry, `p` pops it, `F8` drops it
+    after asking; `S` stashes, from anywhere.
+  - `f`, `u` and `P` fetch, pull and push **in the background**, so the
+    lists stay usable, with the same rules as before: git is never left
+    waiting for a prompt, each has a time limit, and the first push of a
+    branch sets its upstream and says so. When one fails because git wanted
+    to ask something (a credential, a passphrase, an unknown host key) or ran
+    out of time, the pane offers to run it again **in the pane's terminal**,
+    where git can ask. That was the one thing the old plug-in said it could
+    not do.
+  - `:` takes a typed git command, and the words the plug-in took before
+    (`log 5`, `add .`, `commit a message`, `unstage`, `stash`, `pop`,
+    `push`) still mean what they meant; anything else goes to git as typed.
+    The `F2` menu is gone with the prompt it filled in.
+  - Every change reloads the file pane next door, and the lists are read
+    again every few seconds and whenever the other pane moves.
+  - A file name from the list reaches git after `--` with pathspec patterns
+    off, and names are read with `-z`, so spaces, tabs, quotes, newlines and
+    names like `-f` or `:(glob)*` are handled exactly.
+  - `[plugin:git]` in `config.ini` sets the refresh interval, the time
+    limit, and how many commits the log reads at a time.
+
 ## [1.30.0] — 2026-11-25
 
 ### Changed
@@ -1504,6 +1553,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[1.31.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.30.0...v1.31.0
 [1.30.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.29.0...v1.30.0
 [1.29.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.28.0...v1.29.0
 [1.28.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.27.0...v1.28.0

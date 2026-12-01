@@ -1472,6 +1472,120 @@ searches from that registry and no other. Docker takes this from
 passed the option. Writing `http://` in the address does not turn checking
 off.
 
+## Git: a repository on keys
+
+**Git** (`p`, then `g`) puts the repository the *other* pane is in into the
+active pane, as lists with a cursor: what has changed, the branches, the log
+and the stash. Single keys act on the row under the cursor, so staging a
+file, reading its diff and committing never means typing a command. It runs
+this machine's `git` in that repository, and follows the other pane: browse
+into another repository and the lists switch to it.
+
+It works on **local panes only**. With the other pane on SFTP, SSH, FTP or an
+archive, or in a directory that is not in a repository, the pane says so, and
+comes to life as soon as the other pane moves into one.
+
+**Four lists, one key apart.** `?` (or `F1`) lists every key.
+
+- **Changes** (where it opens; `Esc` or `1` from the others): a header with
+  the branch and its upstream, how far ahead or behind, the remote, the last
+  commit, the stash, and a warning when a merge, rebase, cherry-pick, revert
+  or bisect is half-finished; then every changed file, grouped as
+  *Conflicted*, *Staged*, *Not staged* and *Untracked*. A file staged and
+  changed again is in both groups, one row each.
+- **Branches** (`b` or `2`): local and remote branches, the current one
+  marked `*`, each with its upstream, how far ahead (`+2`) or behind (`-1`)
+  it is (`=` when level, `gone` when the upstream was deleted), and its last
+  commit.
+- **Log** (`l` or `3`): this branch's commits with the graph, short hash,
+  subject, author and age. It reads the newest 200 and reads further when
+  the cursor reaches the end.
+- **Stash** (`s` or `4`): the stash entries, newest first.
+
+**Staging and committing**, in the changes list:
+
+| Key | Does |
+|---|---|
+| `Space` | stage the file, or unstage it on a staged row; on a group's heading, the whole group. On a conflicted file, marks it resolved |
+| `a` | stage everything, new files included |
+| `Enter` | the file's diff: the staged diff on a staged row, the working-tree diff otherwise; a new file is shown as all added, an untracked directory as the files in it |
+| `d` | discard the file's unstaged changes, after asking (below) |
+| `e` | open the file in the editor `F4` would use |
+| `c` | commit what is staged with a one-line message typed in the footer |
+| `C` | commit in your editor, in the pane's terminal, for a longer message |
+| `A` | amend the last commit: the footer offers its subject; `Enter` on it unchanged keeps the whole message, body and all, and anything else replaces it. The footer warns when the commit is already on the upstream |
+
+`c` and `C` with nothing staged say so and run nothing. A diff opens over the
+list, coloured by line; the arrows, `PgUp`/`PgDn` and `Space` scroll it,
+`Left`/`Right` move sideways, and `Esc` (or `q`) goes back.
+
+**Branches.** `Enter` switches to the branch under the cursor; on a remote
+branch it makes a local one of the same name that follows it. `n` makes a new
+branch from HEAD and switches to it (the name is checked with git first). `m`
+merges the branch under the cursor into the current one, after asking; if it
+stops on conflicts, the changes list comes back with them under
+*Conflicted*. `F8` (or `Del`) deletes a branch after asking, with
+`git branch -d`: one that is not merged is refused and stays, since this pane
+never forces it. The branch you are on cannot be deleted, and a remote branch
+is deleted by a push, which the footer spells out.
+
+**The log.** `Enter` on a commit opens it: its message, author and date, and
+the files it changed. `Enter` on a file shows its diff in that commit; `Esc`
+goes back to the log, with the cursor on the same commit. A merge is shown
+against the branch it was merged into.
+
+**The stash.** `Enter` shows an entry's diff, `p` pops it (a pop that
+conflicts leaves the entry where it was), and `F8` drops it after asking.
+`S`, from any list, stashes the changes to tracked files; untracked files
+stay where they are.
+
+**Fetch, pull and push.** `f` fetches, `u` pulls and `P` pushes, from any
+list, in the background: the lists stay usable, and the footer says what is
+running. The first push of a branch sets its upstream on `origin` (or the
+only remote) and says so. Nothing they run can stop and wait for a password
+or a passphrase: git is told not to ask, and each has a time limit. When one
+fails because git wanted to ask something — a typed credential, an ssh key
+with a passphrase, a host key not yet trusted — or because it ran out of
+time, the footer offers to **run the same command in the pane's terminal**,
+where git can ask and you can answer. The list comes back when it ends; if it
+failed, its message stays until you press a key. A setup that never needs to
+ask — an ssh agent, a credential helper — just works in the background.
+
+**Discarding.** `d` asks first, naming the file, and only then acts:
+
+- on a *not staged* row, the file goes back to its staged (or last
+  committed) version: `git restore`. git cannot undo this.
+- on an *untracked* file or directory, it is moved to the trash when `F8`
+  uses the trash, and deleted for good otherwise; the question says which.
+- on a *staged* row, it does nothing: `Space` unstages the file first.
+- on a *conflicted* file, it does nothing: edit it (`e`), or take one side
+  with `:checkout --ours -- FILE` (or `--theirs`).
+
+**Typing a command.** `:` opens a `git>` line in the footer for anything the
+keys do not cover; type the command without `git`. It runs in the other
+pane's directory, in the background, and its output opens over the list. The
+words the plug-in took before it had keys still mean what they meant:
+`log` (or `log 5`) for the last commits one line each, `add PATH`,
+`unstage [PATH]`, `commit A MESSAGE` (the rest of the line is the message),
+`switch BRANCH`, `stash` to stash and `pop` to pop, and `push` with the same
+first-push rule as `P`. Anything else goes to git as typed: `:rebase main`,
+`:tag v1.2`, `:push origin --delete old`.
+
+**Refreshing.** Every action reads the repository again and reloads the file
+pane next door, which a switch, a pull or a pop can have changed from under
+it. The lists are also read every few seconds, at once when the other pane
+moves, and less often in a repository slow enough that reading it takes a
+noticeable time. `r` reads at once. The interval, the time limit and how
+many commits the log reads are under
+[`[plugin:git]`](configuration.md#plugingit--the-git-pane).
+
+**Safe with any name.** Every command is a list of arguments, never a shell
+line. A file from the list reaches git only after `--`, with git's pathspec
+patterns switched off, so a file called `-f` or `:(glob)*` is just a name.
+Names with spaces, tabs, quotes, newlines or non-ASCII characters are read
+exactly (git's `-z` output) and shown on one line, an unprintable character
+as `?`.
+
 ## Searching a pane by name
 
 In a pane almost every key is a hotkey — `d` deletes, `q` quits, `8` is `F8` —

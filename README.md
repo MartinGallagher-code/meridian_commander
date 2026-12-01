@@ -359,6 +359,16 @@ accelerator letters, green buttons and drop shadows under every dialog — the
   searched in your own registry. Local panes; Podman is used when both are
   installed. See
   [Containers](https://meridian-commander.readthedocs.io/en/latest/usage.html#containers-podman-and-docker).
+- **Git** (`p`, then `g`) — the other pane's repository on keys: the changed
+  files grouped as staged, not staged, untracked and conflicted, under a
+  summary of the branch and its upstream; `Space` stages or unstages, `Enter`
+  shows the diff, `d` discards after asking, `c` commits and `A` amends.
+  Branches (`b`) to switch, make, merge and delete; the log (`l`) with the
+  graph, each commit's files and diffs; the stash (`s`). `f`, `u` and `P`
+  fetch, pull and push in the background, and git that needs to ask for a
+  credential gets the pane's terminal to ask in. `:` runs any git command.
+  Local panes. See
+  [Git](https://meridian-commander.readthedocs.io/en/latest/usage.html#git-a-repository-on-keys).
 - **Mouse support** — click to select, double-click to open, wheel to scroll,
   and **right-click for a context menu** of actions (view, edit, copy, move,
   rename, delete, tag, mkdir, new file, compare, head+tail, terminal).

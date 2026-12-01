@@ -173,6 +173,26 @@ location under `/srv/reports/100%complete` all mean what they say. Both files
 are read with INI interpolation switched off, since every value in them is a
 literal rather than a template.
 
+## `[plugin:git]` — the Git pane
+
+The [Git](usage.md#git-a-repository-on-keys) plug-in reads three settings,
+shown here with their defaults:
+
+```ini
+[plugin:git]
+# seconds between automatic refreshes of the lists
+refresh = 5
+# seconds a fetch, pull, push, commit, merge or typed command may take
+timeout = 120
+# commits the log reads at a time
+log = 200
+```
+
+A repository that takes a noticeable time to read is refreshed less often
+than `refresh` says: never more often than every five times as long as the
+last read took. Reading the repository (the status, a branch list, a diff)
+has a time limit of its own, 30 seconds.
+
 ## `[plugin:containers]` — Podman or Docker
 
 The [Containers](usage.md#containers-podman-and-docker) plug-in reads six
