@@ -7,3 +7,6 @@ include SECURITY.md
 include PUBLISHING.md
 include requirements.txt
 recursive-include tests *.py
+# The website's tests read site/, which is not in the sdist: it builds the
+# project's web pages, not the package.
+exclude tests/test_site.py

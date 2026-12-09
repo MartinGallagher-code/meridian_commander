@@ -48,6 +48,25 @@ bash tests/check_version.sh origin/main      # the version moved past main's
 python -m sphinx -b html -W docs docs/_build/html
 ```
 
+## The website
+
+`site/` builds <https://martingallagher-code.github.io/meridian_commander/>;
+`CONTRIBUTING.md` ("The website") says how. In short:
+
+- **Its pictures are never committed.** `site/shots.py` takes them from the
+  running app, in all three schemes, every time `pages.yml` runs; the old
+  hand-made PNGs in `docs/assets/` were deleted in MC-038.
+- **A new feature in the README's Features list goes into
+  `site/content.py`** under the same name, with its key, in the same pull
+  request: `site/build.py` refuses to build without it, and
+  `tests/test_site.py` fails.
+- **It publishes only at a release**, after `publish.yml`'s publish job
+  succeeds, so the site matches PyPI. Pull requests build and check it without
+  publishing.
+- **The manual's front picture is the site's** (`docs/index.md` links
+  `shots/turbo/panes.svg` by its address), and `docs/_static/tv.css` gives
+  the manual the same Turbo Vision look.
+
 ## Every change moves the version
 
 The owner's rule (shared_tools BN-002): **whenever this project changes, its version
@@ -73,7 +92,8 @@ into `main` carries its own bump and its own `CHANGELOG.md` section, never an
 
 Use the canonical scripts in `MartinGallagher-code/shared_tools` and read its
 `CLAUDE.md` first. `scripts/handover.sh` reads `repos/meridian_commander.conf`,
-which drops `docs/` and sends 20 files under `tests/` as base64: an upload
-scanner refused them in the clear (PEM private-key headers used as fixtures,
-and ssh tests shaped like a dropper). Export with `git archive`, never a copy
+which drops `docs/` and sends the rest of the tree base64: an upload scanner
+refused parts of it in the clear (PEM private-key headers used as fixtures,
+ssh tests and plug-ins shaped like a dropper). `site/shots.py`, which drives
+the app on a pty and starts an sshd, is that shape too. Export with `git archive`, never a copy
 of a working tree: `.git/` never goes into a bundle.

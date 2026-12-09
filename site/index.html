@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-scheme="turbo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Commander: a two-pane terminal file manager</title>
+<meta name="description" content="A two-pane terminal file manager in pure Python, with the keys of Midnight Commander and the face of Turbo Vision. Local disk, SFTP, SSH or FTP in either pane.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230000aa'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23ffff55' stroke-width='2.5'/%3E%3Cline x1='16' y1='16' x2='16' y2='7.5' stroke='%23ffff55' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="menubar">
+  <nav aria-label="Sections">
+    <a class="sys" href="#top" title="Top">≡</a>
+    <a href="#tour"><span class="hot">T</span>our</a>
+    <a href="#features"><span class="hot">F</span>eatures</a>
+    <a href="#install"><span class="hot">I</span>nstall</a>
+    <a href="#keys"><span class="hot">K</span>eys</a>
+    <a href="{{MANUAL}}"><span class="hot">M</span>anual</a>
+    <button type="button" id="options" aria-haspopup="true" aria-expanded="false" aria-controls="colours"><span class="hot">O</span>ptions</button>
+    <a href="https://github.com/MartinGallagher-code/meridian_commander">Git<span class="hot">H</span>ub</a>
+  </nav>
+  <div class="dropdown" id="colours" role="menu" aria-label="Colours" hidden>
+    <button type="button" role="menuitemradio" aria-checked="true" data-set-scheme="turbo"><span><span class="hot">T</span>urbo</span><span>blue</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-scheme="midnight"><span><span class="hot">M</span>idnight</span><span>black</span></button>
+    <button type="button" role="menuitemradio" aria-checked="false" data-set-scheme="mono"><span>M<span class="hot">o</span>no</span><span>no colour</span></button>
+  </div>
+  <time id="clock">14:06</time>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <figure class="screen">
+    <div class="glass" id="glass">
+      <img id="still" src="shots/turbo/panes.svg" data-shot="panes.svg" alt="The two panes: a project on this machine, and a web root on a server over SFTP" width="864" height="540">
+    </div>
+    <figcaption class="status">
+      <button type="button" id="play">Play</button>
+      <button type="button" id="back" aria-label="Previous frame">◄</button>
+      <button type="button" id="fwd" aria-label="Next frame">►</button>
+      <output id="caption" aria-live="polite">The two panes, as the app draws them.</output>
+      <span class="n" id="count"></span>
+    </figcaption>
+  </figure>
+
+  <section class="about" aria-labelledby="name">
+    <span class="cap">About</span>
+    <h1 id="name">Meridian Commander: two panes, any two places</h1>
+    <p>A terminal file manager with the keys of Midnight Commander and the face of Turbo Vision, in pure Python. Local disk, SFTP, SSH or FTP in either pane; copy, move and sync between any two; viewers for code, Markdown, PDFs, images, spreadsheets and floor plans.</p>
+    <div class="field"><code id="pip">pip install "meridian-commander[ssh]"</code><button class="btn" type="button" data-copy="#pip">Copy</button></div>
+    <div class="btns">
+      <a class="btn" href="#install">Install</a>
+      <a class="btn" href="{{MANUAL}}">Manual</a>
+      <a class="btn" href="https://github.com/MartinGallagher-code/meridian_commander">Source</a>
+    </div>
+    <p class="facts">Version {{VERSION}} · GPL-3.0-or-later · Python 3.9+ · Linux and macOS</p>
+    <p class="noon">The meridian is noon, the other end of the clock from midnight.</p>
+  </section>
+</div>
+
+<section class="win" id="tour" aria-labelledby="tour-h">
+  <span class="cap">╡ <b>Tour</b> ╞</span>
+  <h2 id="tour-h">{{SCREENS}} screens, each one taken from the running program</h2>
+  <p class="lede">None of these is a mock-up. Each is what the app wrote to a terminal, read back through its own terminal emulator and drawn cell by cell. They are taken again every time the site is published, and the server on the right is a real SFTP server on the machine that builds it.</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Screens">{{TABS}}</div>
+  <div class="slides" id="slides" tabindex="0" aria-label="Screens, use the arrow keys">{{SLIDES}}</div>
+  <div class="nav2"><button class="btn" type="button" id="prev">◄ Previous</button><button class="btn" type="button" id="next">Next ►</button></div>
+</section>
+
+<section class="win" id="features" aria-labelledby="feat-h">
+  <span class="cap">╡ <b>Features</b> ╞</span>
+  <h2 id="feat-h">Everything it does, laid out the way its menus are</h2>
+  <p class="lede">{{FEATURES}} things, each with the key that does it. Every one is also on a menu in the app, behind <kbd>Esc</kbd>.</p>
+  <div class="menus">{{MENUS}}</div>
+</section>
+
+<section class="win" id="colours-sec" aria-labelledby="col-h">
+  <span class="cap">╡ <b>Options ▸ Colours</b> ╞</span>
+  <h2 id="col-h">Three schemes, and this page has them too</h2>
+  <p class="lede">Turbo is Turbo C++ 3.0. Midnight keeps the chrome and puts it on black. Mono is the monochrome adapter, and every role in it still reads on a terminal with no colour at all. Pick one and the page follows, pictures and all.</p>
+  <div class="schemes">
+    <button type="button" aria-pressed="true" data-set-scheme="turbo"><img src="shots/turbo/panes.svg" alt="The two panes in the turbo scheme" width="864" height="540"><span><b>turbo</b>: Borland blue</span></button>
+    <button type="button" aria-pressed="false" data-set-scheme="midnight"><img src="shots/midnight/panes.svg" alt="The two panes in the midnight scheme" width="864" height="540"><span><b>midnight</b>: the same chrome on black</span></button>
+    <button type="button" aria-pressed="false" data-set-scheme="mono"><img src="shots/mono/panes.svg" alt="The two panes in the mono scheme" width="864" height="540"><span><b>mono</b>: no colour needed</span></button>
+  </div>
+</section>
+
+<section class="dialog" id="install" aria-labelledby="inst-h">
+  <span class="cap">Install</span>
+  <h2 id="inst-h">Running in a minute</h2>
+  <p>Local disks and FTP need nothing but Python. The <code>[ssh]</code> extra adds paramiko for SFTP and SSH panes.</p>
+  <div class="steps">
+    <div><h3><span class="hot">p</span>ip</h3><div class="field"><code id="s1">pip install "meridian-commander[ssh]"</code><button class="btn" type="button" data-copy="#s1">Copy</button></div><p>Then <code>meridian</code>, or <code>meridian /etc /var/log</code> for a directory in each pane.</p></div>
+    <div><h3>pip<span class="hot">x</span></h3><div class="field"><code id="s2">pipx install "meridian-commander[ssh]"</code><button class="btn" type="button" data-copy="#s2">Copy</button></div><p>Its own environment, on your PATH. If <code>meridian</code> is "command not found", the <a href="{{MANUAL}}installation.html">installation page</a> says why.</p></div>
+    <div><h3>From a <span class="hot">c</span>heckout</h3><div class="field"><code id="s3">pip install -e ".[ssh]"</code><button class="btn" type="button" data-copy="#s3">Copy</button></div><p>Or run it in place with <code>python -m meridian_commander</code>.</p></div>
+  </div>
+</section>
+
+<section class="win" id="keys" aria-labelledby="keys-h">
+  <span class="cap">╡ <b>Keys</b> ╞</span>
+  <h2 id="keys-h">The function keys do what they have done since 1986</h2>
+  <p class="lede">Each has a digit for terminals that swallow F-keys, and the common ones a letter. A stray <kbd>Esc</kbd> opens the menus and never quits.</p>
+  <div class="fkeys">
+    <div class="fkey"><b>F1</b><span>Help</span><i><kbd>1</kbd> <kbd>?</kbd></i></div>
+    <div class="fkey"><b>F2</b><span>Connect</span><i><kbd>2</kbd> <kbd>o</kbd></i></div>
+    <div class="fkey"><b>F3</b><span>View</span><i><kbd>3</kbd> <kbd>v</kbd></i></div>
+    <div class="fkey"><b>F4</b><span>Edit</span><i><kbd>4</kbd> <kbd>e</kbd></i></div>
+    <div class="fkey"><b>F5</b><span>Copy</span><i><kbd>5</kbd> <kbd>c</kbd></i></div>
+    <div class="fkey"><b>F6</b><span>Move</span><i><kbd>6</kbd> <kbd>m</kbd></i></div>
+    <div class="fkey"><b>F7</b><span>Mkdir</span><i><kbd>7</kbd></i></div>
+    <div class="fkey"><b>F8</b><span>Delete</span><i><kbd>8</kbd> <kbd>d</kbd></i></div>
+    <div class="fkey"><b>F9</b><span>Sync</span><i><kbd>9</kbd> <kbd>s</kbd></i></div>
+    <div class="fkey"><b>F10</b><span>Quit</span><i><kbd>0</kbd> <kbd>q</kbd></i></div>
+  </div>
+  <ul class="keys">
+    <li><kbd>Tab</kbd> the other pane</li>
+    <li><kbd>Space</kbd> tag a file</li>
+    <li><kbd>Ctrl-U</kbd> swap the panes</li>
+    <li><kbd>~</kbd> home directory</li>
+    <li><kbd>=</kbd> same place, other pane</li>
+    <li><kbd>&lt; &gt;</kbd> back and forward</li>
+    <li><kbd>/</kbd> search by name</li>
+    <li><kbd>F</kbd> filter</li>
+    <li><kbd>f</kbd> find files</li>
+    <li><kbd>t</kbd> terminal in the pane</li>
+    <li><kbd>!</kbd> full-screen shell</li>
+    <li><kbd>z</kbd> one pane, full width</li>
+  </ul>
+  <p>The full reference is in the manual's <a href="{{MANUAL}}usage.html">usage page</a>, and <kbd>F1</kbd> shows it in the app.</p>
+</section>
+
+</main>
+
+<footer>
+  <span>Meridian Commander {{VERSION}} · GPL-3.0-or-later · © 2026 Martin J. Gallagher</span>
+  <a href="https://pypi.org/project/meridian-commander/">PyPI</a>
+  <a href="https://github.com/MartinGallagher-code/meridian_commander/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/MartinGallagher-code/meridian_commander/issues">Issues</a>
+  <span class="made">Every picture on this page is Meridian Commander {{VERSION}} (commit {{COMMIT}}) on a pseudo-terminal, drawn by <a href="https://github.com/MartinGallagher-code/meridian_commander/tree/main/site">site/shots.py</a>.</span>
+</footer>
+
+<nav class="keybar" aria-label="Keys">
+  <a data-key="1" href="#tour"><b>1</b>Tour</a>
+  <a data-key="2" href="#features"><b>2</b>Features</a>
+  <a data-key="3" href="#colours-sec"><b>3</b>Colours</a>
+  <a data-key="4" href="#install"><b>4</b>Install</a>
+  <a data-key="5" href="#keys"><b>5</b>Keys</a>
+  <a data-key="6" href="{{MANUAL}}"><b>6</b>Manual</a>
+  <a data-key="7" href="https://github.com/MartinGallagher-code/meridian_commander"><b>7</b>GitHub</a>
+  <a data-key="8" href="https://pypi.org/project/meridian-commander/"><b>8</b>PyPI</a>
+  <a data-key="9" href="https://github.com/MartinGallagher-code/meridian_commander/blob/main/CHANGELOG.md"><b>9</b>Changes</a>
+  <a data-key="10" href="#top"><b>10</b>Top</a>
+</nav>
+
+<script type="application/json" id="frames">{{FRAMES}}</script>
+<script src="site.js"></script>
+</body>
+</html>

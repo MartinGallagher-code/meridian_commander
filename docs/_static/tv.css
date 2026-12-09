@@ -1,0 +1,173 @@
+/* The manual as Turbo C++'s help window, on top of sphinx_rtd_theme.
+   Cyan page, black text, double white frame and a hard shadow on the blue
+   desktop; the sidebar is a grey menu, code is the viewer (yellow on blue,
+   the syn* colours of the turbo scheme), tables are panes, notes are dialogs.
+   System monospace only: nothing is loaded from anywhere else. */
+
+:root {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --blue: #0000aa; --cyan: #00aaaa; --grey: #aaaaaa; --dark: #555555;
+  --yellow: #ffff55; --white: #ffffff; --green: #00aa00; --lgreen: #55ff55;
+  --lcyan: #55ffff; --lred: #ff5555; --lmag: #ff55ff; --red: #aa0000;
+}
+
+body, .wy-body-for-nav, .wy-nav-content-wrap, .wy-grid-for-nav {
+  background-color: var(--blue);
+  background-image: radial-gradient(var(--dark) 0.9px, transparent 1.1px);
+  background-size: 9px 9px;
+  font-family: var(--mono);
+}
+body, h1, h2, h3, h4, h5, h6, legend, .btn, input, select, textarea,
+.wy-menu-vertical, .wy-breadcrumbs, .rst-content .toctree-wrapper > p.caption,
+.rst-versions, .wy-side-nav-search > a, .wy-nav-top, .rst-content code, .rst-content pre {
+  font-family: var(--mono) !important;
+}
+::selection { background: var(--green); color: var(--white); }
+
+/* -- the sidebar: a grey Turbo Vision menu ---------------------------------- */
+.wy-nav-side { background: var(--grey); color: #000; border-right: 0; box-shadow: 10px 0 0 #000; }
+.wy-side-nav-search { background: var(--grey) !important; padding-top: 14px; }
+.wy-side-nav-search > a, .wy-side-nav-search .wy-dropdown > a { color: #000; font-size: 17px; font-weight: bold; }
+.wy-side-nav-search > a::before { content: "≡ "; }
+/* The dial, the site's favicon, under the name: a small mark, not a banner. */
+.wy-side-nav-search > a img.logo { width: 44px; height: 44px; margin: 10px auto 2px; padding: 0; }
+.wy-side-nav-search > a:hover { background: var(--green); color: var(--white); }
+.wy-side-nav-search > div.version { color: #000; }
+.wy-side-nav-search input[type=text] {
+  background: var(--blue); color: var(--white); border: 0; border-radius: 0; box-shadow: none;
+  padding: 7px 1ch;
+}
+.wy-side-nav-search input[type=text]::placeholder { color: var(--grey); }
+.wy-menu-vertical p.caption { color: #000; font-weight: bold; }
+.wy-menu-vertical p.caption::before { content: "─ "; }
+.wy-menu-vertical a, .wy-menu-vertical li.current a, .wy-menu-vertical li.toctree-l2.current > a,
+.wy-menu-vertical li.toctree-l2.current li.toctree-l3 > a, .wy-menu-vertical li.current > a {
+  color: #000; background: transparent; border: 0;
+}
+.wy-menu-vertical li.current { background: transparent; }
+.wy-menu-vertical li.current > a, .wy-menu-vertical li.on a { background: var(--green); color: var(--white); font-weight: normal; }
+.wy-menu-vertical li.current > a button.toctree-expand { color: var(--white); }
+.wy-menu-vertical a:hover, .wy-menu-vertical li.current a:hover { background: var(--green) !important; color: var(--white) !important; }
+.wy-menu-vertical a button.toctree-expand { color: #000; }
+.wy-menu-vertical li.toctree-l1 > a { padding-left: 2ch; }
+
+/* -- the help window ----------------------------------------------------------- */
+.wy-nav-content {
+  position: relative;
+  background: var(--cyan); color: #000;
+  max-width: 920px;
+  margin: 34px 48px 48px 38px;
+  border: 4px double var(--white);
+  box-shadow: 18px 16px 0 #000;
+  padding: 2.4em 2.6em 2em;
+}
+.wy-nav-content::before {
+  content: "╡ Help ╞";
+  position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%);
+  background: var(--cyan); color: var(--white); padding: 0 0.6ch; font-weight: bold; white-space: nowrap;
+}
+.rst-content { color: #000; }
+.rst-content p, .rst-content li { line-height: 1.6; }
+.rst-content h1, .rst-content h2, .rst-content h3, .rst-content h4 { color: #000; letter-spacing: -0.01em; }
+.rst-content h1 { font-size: 1.7em; border-bottom: 4px double #000; padding-bottom: 6px; }
+.rst-content h2 { font-size: 1.3em; margin-top: 1.6em; }
+.rst-content h2::before { content: "═ "; color: var(--white); }
+.rst-content h3 { font-size: 1.1em; }
+.rst-content a, .rst-content a:visited { color: #00005f; text-decoration: underline; text-decoration-color: var(--blue); }
+.rst-content a:hover { background: var(--blue); color: var(--yellow); text-decoration: none; }
+.rst-content .headerlink { color: var(--blue); }
+.rst-content hr, hr { border-top: 4px double #000; }
+.rst-content img { box-shadow: 14px 12px 0 #000; border: 0; max-width: calc(100% - 14px); }
+
+/* breadcrumbs: a strip of grey chrome */
+.wy-breadcrumbs { background: var(--grey); padding: 6px 1ch; margin: -0.6em -0.6em 1em; }
+.wy-breadcrumbs li a, .wy-breadcrumbs li { color: #000; }
+.wy-breadcrumbs li a:hover { background: var(--green); color: var(--white); }
+.wy-breadcrumbs-aside a { color: #000; }
+.rst-content .document + hr, div[role=navigation] + hr { display: none; }
+
+/* inline code: an input field */
+.rst-content code.literal, .rst-content tt.literal {
+  background: var(--blue); color: var(--white); border: 0; border-radius: 0;
+  padding: 0 0.5ch; font-size: 0.92em;
+}
+.rst-content a code.literal { color: var(--yellow); }
+kbd, .rst-content kbd {
+  background: var(--grey); color: #000; border: 0; border-radius: 0; box-shadow: 3px 2px 0 #000;
+  padding: 0 0.6ch; font-family: var(--mono);
+}
+
+/* code blocks: the viewer */
+.rst-content div[class^=highlight], .rst-content pre.literal-block {
+  border: 4px double var(--grey); background: var(--blue); box-shadow: 12px 10px 0 #000;
+  margin: 0 12px 26px 0;
+}
+.highlight, .rst-content .highlight { background: var(--blue) !important; }
+.rst-content div[class^=highlight] pre, .rst-content pre.literal-block {
+  color: var(--yellow); background: var(--blue); font-size: 14px; line-height: 1.5; padding: 12px 1.6ch;
+}
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs, .highlight .cp { color: var(--grey); font-style: normal; }
+.highlight .k, .highlight .kn, .highlight .kd, .highlight .kc, .highlight .kr, .highlight .ow, .highlight .nb { color: var(--white); font-weight: bold; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sd, .highlight .sh, .highlight .sb, .highlight .si, .highlight .se { color: var(--lgreen); }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .kt { color: var(--lmag); }
+.highlight .nf, .highlight .nc, .highlight .fm { color: var(--lred); font-weight: bold; }
+.highlight .nv, .highlight .na, .highlight .nt, .highlight .py, .highlight .vi { color: var(--lcyan); }
+.highlight .nd, .highlight .gh, .highlight .gu, .highlight .nn { color: var(--cyan); }
+.highlight .o, .highlight .p, .highlight .n, .highlight .w, .highlight .go, .highlight .gp { color: var(--yellow); }
+.highlight .err { border: 0; color: var(--lred); }
+.rst-content .highlight .hll { background: var(--green); }
+
+/* tables: a pane */
+.rst-content table.docutils, .wy-table-bordered-all { border: 4px double var(--grey); background: var(--blue); box-shadow: 12px 10px 0 #000; margin-right: 12px; }
+.rst-content table.docutils th, .rst-content table.docutils td { border: 0 !important; border-color: transparent; background: var(--blue) !important; color: var(--grey); padding: 6px 1.4ch; }
+.rst-content table.docutils thead th { color: var(--lcyan); text-decoration: underline; font-weight: normal; }
+.rst-content table.docutils td code.literal { background: transparent; color: var(--yellow); padding: 0; }
+.wy-table-responsive { margin-bottom: 18px; overflow-x: auto; padding: 0 12px 12px 0; }
+.wy-table-responsive table.docutils { margin-right: 0; }
+.wy-table-responsive table td, .wy-table-responsive table th { white-space: normal; overflow-wrap: break-word; }
+
+/* notes and warnings: a dialog */
+.rst-content .admonition, .rst-content .note, .rst-content .warning, .rst-content .tip {
+  background: var(--grey) !important; color: #000; border: 4px double #000;
+  box-shadow: 12px 10px 0 #000; padding: 1.6em 1.6em 0.6em; position: relative; margin: 1.8em 12px 1.6em 0;
+}
+.rst-content .admonition-title {
+  position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%);
+  background: var(--grey) !important; color: #000 !important; margin: 0; padding: 0 0.6ch; font-weight: bold;
+}
+.rst-content .admonition-title::before { content: none; }
+
+/* the footer buttons: green, with their own shadow */
+.rst-footer-buttons .btn, .btn-neutral {
+  background: var(--green) !important; color: #000 !important; border: 0; border-radius: 0;
+  box-shadow: 6px 5px 0 #000; font-size: 15px; padding: 8px 1.6ch;
+}
+.rst-footer-buttons .btn:hover, .btn-neutral:hover { background: var(--lgreen) !important; }
+.rst-footer-buttons .btn:active { box-shadow: none; transform: translate(6px, 5px); }
+footer, footer p, footer a, .rst-content footer { color: #000; }
+footer a { text-decoration: underline; }
+
+/* API reference */
+.rst-content dl:not(.docutils) dt, html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt {
+  background: var(--blue); color: var(--yellow); border-top: 0; border-left: 0;
+}
+html.writer-html5 .rst-content dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.citation):not(.glossary):not(.simple) > dt .sig-name { color: var(--white); }
+.rst-content dl dt .headerlink, .rst-content .viewcode-link { color: var(--lcyan); }
+
+/* the phone: the top bar is the menu bar */
+.wy-nav-top { background: var(--grey); color: #000; }
+.wy-nav-top a { color: #000; }
+.wy-nav-top i { color: #000; }
+@media screen and (max-width: 768px) {
+  .wy-nav-side:not(.shift) { box-shadow: none; }
+  .wy-nav-content { margin: 24px 18px 30px 10px; padding: 1.8em 1.1em 1.4em; box-shadow: 10px 9px 0 #000; }
+  .wy-nav-content-wrap { background-color: var(--blue); }
+}
+
+/* a long path in prose breaks rather than pushing the page sideways */
+.rst-content p code, .rst-content li code, .rst-content dd code { overflow-wrap: anywhere; }
+.rst-content code.literal, .rst-content dl dt.sig { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  table.indextable, table.indextable tbody, table.indextable tr, table.indextable td { display: block; width: auto !important; }
+  table.indextable a { overflow-wrap: anywhere; }
+}

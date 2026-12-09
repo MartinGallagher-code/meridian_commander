@@ -3,12 +3,10 @@
 
 # Sphinx configuration for the Read the Docs manual.
 #
-# This directory is also the GitHub Pages site (index.html, style.css,
-# assets/), which .github/workflows/pages.yml uploads verbatim. The two
-# coexist because Sphinx only treats files with a source suffix (.md, .rst)
-# as documents: the site's index.html and style.css are ignored by the docs
-# build, and the Markdown sources ride along in the Pages artifact without
-# being linked from the site.
+# The project's website is built from site/ instead (site/build.py, published
+# by .github/workflows/pages.yml at each release), so nothing here is served
+# anywhere but Read the Docs.  The manual's front-page picture is one the site
+# takes of the running app, linked by its address on the site.
 
 import os
 import sys
@@ -43,3 +41,13 @@ html_theme = "sphinx_rtd_theme"
 html_theme_options = {
     "collapse_navigation": False,
 }
+
+# The look: Turbo C++'s help window, over the theme (docs/_static/tv.css).
+# System monospace only; nothing is loaded from anywhere else.
+html_static_path = ["_static"]
+html_css_files = ["tv.css"]
+html_favicon = "_static/dial.svg"
+html_logo = "_static/dial.svg"
+html_title = f"Meridian Commander {version} manual"
+html_theme_options["style_nav_header_background"] = "#aaaaaa"
+exclude_patterns += ["_static"]

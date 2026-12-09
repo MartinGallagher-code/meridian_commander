@@ -120,13 +120,19 @@ shared_tools/scripts/merge.sh bundle.txt some/dir   # bundle a tree
 shared_tools/scripts/split.sh bundle.txt restored/  # expand it again
 ```
 
-To bundle this repository, exclude `docs/` — the screenshots in `docs/assets`
-are the bulk of the bytes and base64 badly:
+To bundle this repository, export it with `git archive`, never a copy of a
+working tree, and bundle the export:
 
 ```bash
-git archive HEAD | tar -x -C /tmp/tree && rm -rf /tmp/tree/docs
+git archive HEAD | tar -x -C /tmp/tree
 shared_tools/scripts/merge.sh bundle.txt /tmp/tree
 ```
+
+For a handover, shared_tools' `handover.sh` does this with this repository's
+settings (`repos/meridian_commander.conf`): it leaves `docs/` out and encodes
+the rest base64, because an upload scanner refused parts of the tree in the
+clear. The website's pictures are not in the tree at all: `site/shots.py`
+takes them from the running app when the site is published.
 
 Some places that accept a text file will not accept a large one, so
 `-m`/`--max-size` writes a set of parts instead; expand them all into one

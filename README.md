@@ -7,7 +7,7 @@
 [![CI](https://github.com/MartinGallagher-code/meridian_commander/actions/workflows/publish.yml/badge.svg)](https://github.com/MartinGallagher-code/meridian_commander/actions/workflows/publish.yml)
 [![Documentation](https://app.readthedocs.org/projects/meridian-commander/badge/?version=latest)](https://meridian-commander.readthedocs.io/en/latest/)
 
-**Website:** <https://martingallagher-code.github.io/meridian_commander/> — screenshots and a tour.
+**Website:** <https://martingallagher-code.github.io/meridian_commander/> — the running app, every feature, and the three colour schemes.
 **Manual:** <https://meridian-commander.readthedocs.io/> — installation, the full key-binding reference, tutorials and the plug-in API.
 
 *The meridian is noon — the other end of the clock from midnight.*
@@ -456,8 +456,10 @@ The manual is at **<https://meridian-commander.readthedocs.io/>**:
 | [Development](https://meridian-commander.readthedocs.io/en/latest/development.html) | the architecture, and what CI checks |
 | [Plug-in API](https://meridian-commander.readthedocs.io/en/latest/api.html) | `PluginContext`, `PanePlugin`, `InputOutputPlugin` |
 
-The [website](https://martingallagher-code.github.io/meridian_commander/) has
-screenshots and a tour.
+The [website](https://martingallagher-code.github.io/meridian_commander/) shows
+the running app: a recorded run, a tour of its screens, every feature in the
+list above with the key that does it, and the three colour schemes. Its
+pictures are taken from the app at each release (see `site/`).
 
 ## Contributing
 
