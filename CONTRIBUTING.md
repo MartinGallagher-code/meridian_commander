@@ -45,6 +45,32 @@ On Python 3.9 the suite measures 99.9% and the gate is not enforced: precise
 line events arrived with PEP 626 in 3.10, and before that the tracer misses a
 `break` that follows an if-block ending in its own jump.
 
+### The website
+
+The site at <https://martingallagher-code.github.io/meridian_commander/> is
+built from `site/` by `.github/workflows/pages.yml`, which runs on every pull
+request and publishes only at a release. Its pictures are the app itself, taken on a pseudo-terminal by
+`site/shots.py` (the right-hand pane is a real SFTP server, an `sshd` the
+script starts on 127.0.0.1), so a change to the app retakes them; a change
+that breaks a step of the script, such as a key that no longer opens the
+dialog it photographs, fails there.
+
+`site/build.py` refuses a page that has fallen behind: a feature in the
+README's Features list that `site/content.py` does not have (add it there,
+under the README's exact name), a key the app's F1 help does not name, a link
+or picture that goes nowhere, or anything loaded from another origin.
+`tests/test_site.py` runs those checks and the picture renderer's tests with
+the rest of the suite. To build the site yourself you need `sshd`
+(`openssh-server`), Playwright for the browser check, and two folders the
+pictures show, `/home/demo` and `/srv/www`, that you can write:
+
+```bash
+sudo install -d -o "$(id -u)" -g "$(id -g)" /home/demo /srv/www
+python site/shots.py _shots
+python site/build.py _shots _site
+python site/check_page.py _site      # pip install playwright
+```
+
 ### Lint and types
 
 `ruff` runs the pycodestyle and pyflakes rules plus bugbear and two small

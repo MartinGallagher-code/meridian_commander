@@ -11,7 +11,7 @@ viewer and editor — plus browsers for `.xlsx` grids, `.docx` documents,
 `.pptx` slides, rendered Markdown, colour images, PDFs, and zip/tar archives
 navigable as directories.
 
-![The main screen: two panes in Turbo Vision colours](assets/main.png)
+![The main screen: two panes in Turbo Vision colours, a project on this machine and a web root on a server over SFTP](https://martingallagher-code.github.io/meridian_commander/shots/turbo/panes.svg)
 
 ## Quick start
 
@@ -46,7 +46,7 @@ to a remote location, **Tab** to switch panes, and **F10** to quit.
 ## Elsewhere
 
 - **[Website](https://martingallagher-code.github.io/meridian_commander/)** —
-  screenshots and a tour.
+  a tour of the running app, every feature, and the three colour schemes.
 - **[Source on GitHub](https://github.com/MartinGallagher-code/meridian_commander)**
   — issues, and how to contribute.
 - **[Changelog](https://github.com/MartinGallagher-code/meridian_commander/blob/main/CHANGELOG.md)**

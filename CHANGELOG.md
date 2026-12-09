@@ -12,6 +12,43 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [1.31.1] — 2026-12-09
+
+### Changed
+
+- **A new website, in the app's own Turbo Vision look.** (MC-038)
+  <https://martingallagher-code.github.io/meridian_commander/> is now the
+  program's desktop: a grey menu bar with a clock, the shaded blue desktop,
+  framed windows with hard shadows, and the F-key bar, whose digits work as
+  they do in the app. Options ▸ Colours switches the whole page, pictures
+  included, between turbo, midnight and mono, and remembers the choice.
+  - **Every picture is the running app**, taken by `site/shots.py` when the
+    site is published: the app on a pseudo-terminal, against a fixture
+    project, read back through its own terminal emulator and drawn cell by
+    cell as SVG. The right-hand pane is a real SFTP server (an `sshd` the
+    script starts on 127.0.0.1), and the clock and dates are pinned, so the
+    same commit gives the same pictures. Nine screens in the tour (menus,
+    copy, sync, the viewer, a terminal in a pane, find, Markdown, an image
+    and a floor plan), and a recorded run that tags two files and copies
+    them to the server, asking before it replaces one, plays in the first
+    screen.
+  - **All 54 features** in the README's list are on the page, grouped as the
+    app's menus are, each with the key that does it. `site/build.py` refuses
+    to build when a README feature is missing from the page, a key is not
+    one the app's F1 help names (or a plug-in's letter), a link or picture
+    goes nowhere, or anything would load from another origin.
+  - **Published at each release**: `.github/workflows/pages.yml` runs after
+    `publish.yml` has published to PyPI, so the site shows the version pip
+    installs. On every pull request it takes the pictures, builds the site
+    and checks it in Chromium at 1440 and 390 pixels in each scheme, without
+    publishing.
+  - **The manual** on Read the Docs gets the same look: Turbo C++'s help
+    window over its theme (`docs/_static/tv.css`), the dial as its logo and
+    favicon, and the site's own picture of the panes on its front page.
+  - The hand-made site (`docs/index.html`, `docs/style.css`) and its ten
+    PNGs from before 1.3.0 (`docs/assets/`, 1.9 MB) are gone, and the
+    manual's sources are no longer published on the website.
+
 ## [1.31.0] — 2026-12-01
 
 ### Changed
@@ -1553,6 +1590,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[1.31.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.0...v1.31.1
 [1.31.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.30.0...v1.31.0
 [1.30.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.29.0...v1.30.0
 [1.29.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.28.0...v1.29.0

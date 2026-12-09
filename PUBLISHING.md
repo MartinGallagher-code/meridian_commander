@@ -58,6 +58,11 @@ never published is fine.
    With trusted publishing configured, the `publish.yml` workflow runs the
    test suite, builds, and uploads to PyPI on the tag push.
 
+4. The website follows on its own: once the publish job has succeeded,
+   `pages.yml` takes the pictures from the released commit, builds the site
+   and publishes it, so it always shows the version on PyPI. To publish it
+   without a release, run `pages` from the Actions tab.
+
 ### Tag the release even when you cut it the other way
 
 The workflow also publishes when a push to `main` carries `[release]` in its

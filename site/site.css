@@ -1,0 +1,275 @@
+/* VOICE   occasion: a project site, confident and a little playful, never kitsch
+   IDEA    the page is Meridian Commander's own desktop: Turbo Vision, 1991
+   PICTURE the real app, recorded on a pty by shots.py, playing in the first screen
+   COLOUR  Borland blue desktop, grey chrome, cyan bar, yellow titles, red hot letters,
+           green buttons; midnight and mono as the app has them
+   TYPE    the system monospace, one face for everything, as on a text screen
+   LAYOUT  menu bar on top, windows on the shaded desktop, the F-key bar at the bottom;
+           on a phone the windows stack: title, picture, controls */
+
+:root {
+  color-scheme: dark;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --cw: 0.6em;            /* one text cell, roughly */
+  --desk: #0000aa;
+  --dot: #555555;
+  --win: #0000aa;
+  --win-ink: #aaaaaa;
+  --strong: #ffffff;
+  --frame: #ffffff;
+  --title: #ffff55;
+  --dlg: #aaaaaa;
+  --dlg-ink: #000000;
+  --hot: #aa0000;
+  --btn: #00aa00;
+  --btn-hi: #55ff55;
+  --btn-ink: #000000;
+  --field: #0000aa;
+  --field-ink: #ffffff;
+  --bar: #aaaaaa;
+  --bar-ink: #000000;
+  --sel: #00aa00;
+  --sel-ink: #ffffff;
+  --cur: #00aaaa;
+  --link: #55ffff;
+  --key: #ffff55;
+  --shadow: #000000;
+}
+html[data-scheme="midnight"] {
+  --desk: #000000;
+  --dot: #303030;
+  --win: #000000;
+  --field: #000000;
+}
+html[data-scheme="mono"] {
+  --desk: #000000;
+  --dot: #262626;
+  --win: #000000;
+  --win-ink: #c0c0c0;
+  --frame: #c0c0c0;
+  --title: #ffffff;
+  --dlg: #c0c0c0;
+  --hot: #000000;
+  --btn: #000000;
+  --btn-hi: #ffffff;
+  --btn-ink: #ffffff;
+  --field: #000000;
+  --sel: #ffffff;
+  --sel-ink: #000000;
+  --cur: #c0c0c0;
+  --link: #ffffff;
+  --key: #ffffff;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  font: 16px/1.6 var(--mono);
+  color: var(--win-ink);
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--dot) 0.9px, transparent 1.1px);
+  background-size: 9px 9px;
+  overflow-x: clip;
+  padding-bottom: 44px;
+}
+a { color: var(--link); }
+a:hover { background: var(--sel); color: var(--sel-ink); text-decoration: none; }
+:focus-visible { outline: 2px solid var(--title); outline-offset: 2px; }
+code, kbd, pre { font-family: var(--mono); }
+.hot { color: var(--hot); }
+html[data-scheme="mono"] .hot { text-decoration: underline; font-weight: bold; }
+
+/* -- the menu bar ------------------------------------------------------ */
+.menubar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center;
+  background: var(--bar); color: var(--bar-ink);
+  font-size: 15px; line-height: 1;
+}
+.menubar nav { display: flex; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.menubar a, .menubar button {
+  flex: none; color: inherit; text-decoration: none;
+  padding: 12px 1.4ch; background: none; border: 0; font: inherit; cursor: pointer;
+}
+.menubar a:hover, .menubar button:hover, .menubar button[aria-expanded="true"] { background: var(--sel); color: var(--sel-ink); }
+.menubar a:hover .hot, .menubar button:hover .hot { color: #ff5555; }
+.menubar .sys { font-weight: bold; padding-inline: 1.6ch; }
+.menubar time { padding: 0 1.6ch; white-space: nowrap; }
+.dropdown {
+  position: absolute; top: 100%; right: 8ch; z-index: 30;
+  background: var(--dlg); color: var(--dlg-ink);
+  border: 3px double var(--dlg-ink); padding: 4px 0; min-width: 24ch;
+  box-shadow: 16px 14px 0 var(--shadow);
+}
+.dropdown[hidden] { display: none; }
+.dropdown button {
+  display: flex; justify-content: space-between; width: 100%;
+  padding: 7px 2ch; text-align: left;
+}
+.dropdown button[aria-checked="true"]::before { content: "√ "; }
+.dropdown button[aria-checked="false"]::before { content: "  "; white-space: pre; }
+
+/* -- windows on the desktop ---------------------------------------------- */
+main { max-width: 1240px; margin: 0 auto; padding: 36px max(3vw, 16px) 24px; }
+.win {
+  position: relative;
+  background: var(--win);
+  border: 4px double var(--frame);
+  box-shadow: 18px 16px 0 var(--shadow);
+  padding: 34px clamp(16px, 3vw, 40px) 28px;
+  margin: 0 18px 64px 0;
+}
+.win > .cap {
+  position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%);
+  background: var(--win); color: var(--frame); padding: 0 0.6ch; white-space: nowrap;
+  font-size: 16px; line-height: 1.4;
+}
+.win > .cap b { color: var(--title); }
+.win h2 { color: var(--strong); font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+.win p { max-width: 72ch; }
+.win .lede { margin: 0 0 22px; }
+
+/* -- the first screen ------------------------------------------------------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; margin-bottom: 72px; }
+.screen { margin: 0; position: relative; z-index: 1; }
+.screen .glass { box-shadow: 18px 16px 0 var(--shadow); background: #000; aspect-ratio: 864 / 540; position: relative; }
+.screen img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.screen img[hidden] { display: none; }
+.status {
+  display: flex; flex-wrap: wrap; gap: 0 2ch; align-items: center;
+  background: var(--bar); color: var(--bar-ink); padding: 6px 1ch; font-size: 14px;
+  margin-right: 46px; margin-top: 16px;
+}
+.status button {
+  font: inherit; background: var(--btn); color: var(--btn-ink); border: 0; padding: 4px 1.2ch;
+  box-shadow: 4px 3px 0 var(--shadow); cursor: pointer; margin: 2px 6px 4px 0;
+}
+.status button:hover { background: var(--btn-hi); }
+.status output { flex: 1 1 30ch; }
+.status .n { white-space: nowrap; color: #222; }
+
+.about {
+  position: relative; z-index: 2;
+  margin: 64px 18px 0 -28px;
+  background: var(--dlg); color: var(--dlg-ink);
+  border: 4px double var(--dlg-ink);
+  box-shadow: 18px 16px 0 var(--shadow);
+  padding: 30px clamp(16px, 2vw, 26px) 22px;
+}
+.about > .cap { position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%); background: var(--dlg); padding: 0 0.6ch; white-space: nowrap; font-weight: bold; }
+.about h1 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.015em; text-wrap: balance; }
+.about p { margin: 0 0 14px; }
+.about .noon { font-style: italic; color: #333; font-size: 14px; }
+.field { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 16px; }
+.field code {
+  flex: 1; background: var(--field); color: var(--field-ink);
+  padding: 8px 1ch; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px;
+}
+.btn {
+  font: inherit; display: inline-block; text-decoration: none; cursor: pointer;
+  background: var(--btn); color: var(--btn-ink); border: 0;
+  padding: 7px 1.6ch; box-shadow: 5px 4px 0 var(--shadow); margin: 0 10px 8px 0;
+}
+.btn:hover, .btn:focus-visible { background: var(--btn-hi); color: var(--btn-ink); }
+.btn:active { box-shadow: none; transform: translate(5px, 4px); }
+.btns { display: flex; flex-wrap: wrap; }
+.facts { font-size: 14px; margin: 6px 0 0; color: #222; }
+
+/* -- tour ------------------------------------------------------------------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 4px 0 18px; background: var(--bar); color: var(--bar-ink); }
+.tabs button { font: inherit; font-size: 14px; background: none; color: inherit; border: 0; padding: 8px 1.2ch; cursor: pointer; }
+.tabs button kbd { color: inherit; font-weight: bold; }
+.tabs button[aria-selected="true"] { background: var(--sel); color: var(--sel-ink); }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 40px; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.slide img { width: 100%; height: auto; display: block; box-shadow: 14px 12px 0 var(--shadow); }
+.slide figcaption h3 { color: var(--title); margin: 0 0 8px; font-size: 19px; }
+.slide figcaption p { margin: 0 0 12px; }
+.slide kbd, .feat kbd, .keys kbd { color: var(--key); }
+.nav2 { display: flex; gap: 10px; margin-top: 18px; }
+
+/* -- features: the menus ------------------------------------------------------ */
+.menus { display: grid; gap: 34px 30px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top: 26px; }
+.menu {
+  position: relative; background: var(--dlg); color: var(--dlg-ink);
+  border: 3px solid var(--dlg-ink); outline: 3px solid var(--dlg); outline-offset: 0;
+  box-shadow: 14px 12px 0 var(--shadow); padding: 22px 0 8px;
+}
+.menu h3 { position: absolute; top: -0.8em; left: 1.4ch; margin: 0; font-size: 15px; background: var(--sel); color: var(--sel-ink); padding: 0 1ch; }
+.feat { padding: 7px 1.8ch 8px; }
+.feat + .feat { border-top: 1px solid #8a8a8a; }
+.feat .row { display: flex; justify-content: space-between; gap: 2ch; font-weight: bold; }
+.feat .row span:last-child { font-weight: normal; white-space: nowrap; }
+.feat kbd { color: var(--dlg-ink); background: none; }
+.feat p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: #1c1c1c; }
+.feat:hover { background: var(--sel); color: var(--sel-ink); }
+.feat:hover p, .feat:hover kbd { color: var(--sel-ink); }
+
+/* -- colours ---------------------------------------------------------------- */
+.schemes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; margin-top: 22px; }
+.schemes button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.schemes img { width: 100%; height: auto; display: block; box-shadow: 10px 9px 0 var(--shadow); outline: 3px solid transparent; }
+.schemes button[aria-pressed="true"] img { outline-color: var(--title); }
+.schemes span { display: block; margin-top: 12px; }
+.schemes b { color: var(--title); }
+
+/* -- install and keys --------------------------------------------------------- */
+.dialog {
+  background: var(--dlg); color: var(--dlg-ink);
+  border: 4px double var(--dlg-ink); box-shadow: 18px 16px 0 var(--shadow);
+  padding: 34px clamp(16px, 3vw, 40px) 22px; position: relative; margin: 0 18px 64px 0;
+}
+.dialog > .cap { position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%); background: var(--dlg); padding: 0 0.6ch; font-weight: bold; white-space: nowrap; }
+.dialog h2 { font-size: clamp(22px, 2.6vw, 30px); margin: 0 0 8px; line-height: 1.15; }
+.steps { display: grid; gap: 22px 34px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 18px; }
+.steps h3 { margin: 0 0 4px; font-size: 16px; }
+.steps p { margin: 0; font-size: 14px; }
+
+.fkeys { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 22px 0 26px; }
+.fkey { background: var(--bar); color: var(--bar-ink); text-align: center; padding: 8px 2px; box-shadow: 5px 4px 0 var(--shadow); }
+.fkey b { display: block; font-size: 18px; }
+.fkey span { display: block; font-size: 13px; }
+.fkey i { display: block; font-style: normal; font-size: 13px; color: #222; }
+.keys { columns: 3 22ch; column-gap: 4ch; margin: 0; padding: 0; list-style: none; }
+.keys li { break-inside: avoid; padding: 3px 0; }
+.keys kbd { display: inline-block; min-width: 9ch; font-weight: bold; }
+
+/* -- the key bar and footer ----------------------------------------------------- */
+.keybar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; overflow-x: auto; scrollbar-width: none;
+  background: var(--bar); color: var(--bar-ink); font-size: 14px; line-height: 1;
+}
+.keybar a { flex: 1 0 auto; color: inherit; text-decoration: none; padding: 11px 1ch 11px 0; white-space: nowrap; }
+.keybar a b { color: #fff; background: #000; padding: 2px 0.4ch; margin-right: 0.4ch; font-weight: normal; }
+html[data-scheme="mono"] .keybar a b { background: #000; color: #fff; }
+.keybar a:hover { background: var(--sel); color: var(--sel-ink); }
+footer { max-width: 1240px; margin: 0 auto; padding: 0 max(3vw, 16px) 32px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 3ch; }
+footer .made { flex-basis: 100%; }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .about { margin: 0 18px 40px 0; order: -1; }
+  .status { margin-right: 18px; }
+  .slide { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .fkeys { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  body { font-size: 15px; }
+  main { padding-top: 26px; }
+  .win, .dialog, .about { margin-right: 10px; box-shadow: 10px 9px 0 var(--shadow); }
+  .screen .glass { box-shadow: 10px 9px 0 var(--shadow); }
+  .status { margin-right: 10px; }
+  .schemes { grid-template-columns: minmax(0, 1fr); }
+  .menubar time { display: none; }
+  .keybar { display: none; }
+  body { padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* -- the 404 page ------------------------------------------------------------ */
+.lost { max-width: 62ch; margin: 10vh auto 64px; }
+.lost h1 { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.15; margin: 0 0 10px; }
