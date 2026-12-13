@@ -47,6 +47,9 @@ to a remote location, **Tab** to switch panes, and **F10** to quit.
 
 - **[Website](https://martingallagher-code.github.io/meridian_commander/)** —
   a tour of the running app, every feature, and the three colour schemes.
+- **[The book](https://github.com/MartinGallagher-code/books/tree/main/meridian-commander)** — *Meridian Commander: A Guide and
+  Reference*: a guide by task and the full reference, as a paperback and an
+  eBook, its source in the books repository.
 - **[Source on GitHub](https://github.com/MartinGallagher-code/meridian_commander)**
   — issues, and how to contribute.
 - **[Changelog](https://github.com/MartinGallagher-code/meridian_commander/blob/main/CHANGELOG.md)**

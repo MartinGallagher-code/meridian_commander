@@ -9,6 +9,7 @@
 
 **Website:** <https://martingallagher-code.github.io/meridian_commander/> — the running app, every feature, and the three colour schemes.
 **Manual:** <https://meridian-commander.readthedocs.io/> — installation, the full key-binding reference, tutorials and the plug-in API.
+**Book:** [*Meridian Commander: A Guide and Reference*](https://github.com/MartinGallagher-code/books/tree/main/meridian-commander) — a guide by task and the full reference, as a paperback and an eBook, built from this version's code.
 
 *The meridian is noon — the other end of the clock from midnight.*
 

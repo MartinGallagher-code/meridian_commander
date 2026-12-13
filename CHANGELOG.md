@@ -12,6 +12,16 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [1.31.2] — 2026-12-12
+
+### Changed
+
+- **The README and the manual point to the book.** (MC-039)
+  *Meridian Commander: A Guide and Reference*, a guide by task and the full
+  reference built as a paperback and an eBook, is in the books repository
+  (`meridian-commander/`), pinned to 1.31.1. The README's links at the top and
+  the manual's "Elsewhere" list now name it. Nothing in the app changed.
+
 ## [1.31.1] — 2026-12-09
 
 ### Changed
@@ -1590,6 +1600,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[1.31.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.1...v1.31.2
 [1.31.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.0...v1.31.1
 [1.31.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.30.0...v1.31.0
 [1.30.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.29.0...v1.30.0
