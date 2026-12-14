@@ -28,6 +28,24 @@ def test_the_save_keys_are_the_editors():
     assert saveview.SAVE_KEYS == (curses.KEY_F2, 19)
 
 
+def test_the_name_offered_is_tagged_before_the_extension(tmp_path):
+    fs = LocalFileSystem()
+    offered = saveview.derive_output_path(fs, str(tmp_path / "results.tsv"),
+                                          "view")
+    assert offered == str(tmp_path / "results.view.tsv")
+
+
+def test_a_name_without_an_extension_is_tagged_at_its_end(tmp_path):
+    # "export" is offered as "export.view", not ".view.export" or a name
+    # with an empty extension; a name already taken is numbered.
+    fs = LocalFileSystem()
+    offered = saveview.derive_output_path(fs, str(tmp_path / "export"), "view")
+    assert offered == str(tmp_path / "export.view")
+    (tmp_path / "export.view").write_text("taken")
+    offered = saveview.derive_output_path(fs, str(tmp_path / "export"), "view")
+    assert offered == str(tmp_path / "export.view2")
+
+
 def test_the_shape_of_a_save_counts_rows_and_columns():
     times = theme.glyph("times")
     assert saveview.shape(1204, 7) == f"1,204 rows {times} 7 columns"
