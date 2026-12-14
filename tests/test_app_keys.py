@@ -583,8 +583,8 @@ def test_the_plugin_menu_offers_a_letter_per_plugin(app, monkeypatch):
     assert len(letters) == len(set(letters))
     # A plug-in with a unique initial gets it, like a preset does.
     title, options = scripted.menus[0]
-    disk_row = next(i for i, o in enumerate(options) if "Disk usage" in o)
-    assert keys[disk_row] == "d"
+    make_row = next(i for i, o in enumerate(options) if "Make archive" in o)
+    assert keys[make_row] == "m"
     app.left.plugin = None
 
 

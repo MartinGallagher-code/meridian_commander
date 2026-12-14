@@ -191,7 +191,7 @@ def readme() -> str:
 
 def test_every_readme_feature_is_on_the_page():
     features = build.readme_features(readme())
-    assert len(features) >= 54
+    assert len(features) >= 53
     assert build.check_features(features, content.MENUS) == []
 
 
@@ -242,11 +242,11 @@ def test_a_key_the_help_does_not_name_is_refused():
 
 def test_plug_in_letters_are_the_apps():
     letters = build.plugin_letters()
-    assert letters["g"] == "Git" and letters["l"] == "Containers"
+    assert letters["p"] == "Processes" and letters["b"] == "Containers"
     assert build.check_plugins(content.MENUS, letters) == []
-    wrong = [("Remote", [("Containers", "p g", "line")])]
+    wrong = [("Remote", [("Containers", "p p", "line")])]
     assert build.check_plugins(wrong, letters) == [
-        "the feature 'Containers' says p then g, which opens 'Git' in the app"]
+        "the feature 'Containers' says p then p, which opens 'Processes' in the app"]
     assert build.check_keys(["p ?"], set(), letters) == [
         "the page shows 'p ?', but no plug-in answers to '?'"]
 
@@ -293,7 +293,7 @@ def test_a_build(shots, tmp_path):
     build.build(str(shots), str(out))
     page = (out / "index.html").read_text()
     assert f"Version {__version__} " in page and "{{" not in page
-    assert "Fifty-four things" in page and f"{build.words(len(content.TOUR))} screens" in page
+    assert "Fifty-three things" in page and f"{build.words(len(content.TOUR))} screens" in page
     assert json.loads(re.search(r'id="frames">(.*?)</script>', page).group(1))[0]["src"] \
         == "seq-00.svg"
     assert "{{" not in (out / "404.html").read_text()

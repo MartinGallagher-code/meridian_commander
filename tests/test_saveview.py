@@ -13,16 +13,15 @@ import curses
 from meridian_commander import saveview, theme
 from meridian_commander.archive import ArchiveFileSystem
 from meridian_commander.filesystems import LocalFileSystem
-from meridian_commander.plugins import _io, _tabular
+from meridian_commander.plugins import _io
 
 from support import _FakeRemoteBackend, write_zip
 
 
-def test_the_plug_ins_write_and_name_through_the_same_helpers():
+def test_the_plug_ins_write_through_the_same_helper():
     # Moved to the core so a browser need not import a plug-in module; the
-    # plug-ins still call them by their old names.
+    # plug-ins still call it by its old name.
     assert _io.write_bytes is saveview.write_bytes
-    assert _tabular.derive_output_path is saveview.derive_output_path
 
 
 def test_the_save_keys_are_the_editors():

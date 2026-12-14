@@ -8,8 +8,7 @@ so it is tested without a screen, as :mod:`meridian_commander.table` is.
 
 - **Every combination.**  A value found twice in A and three times in B gives
   six rows, in A's order and, within each A row, B's.  That is what "the row
-  combinations" asks for; Build dataset's ``join <key>``, which keeps one B row
-  per key, is a different tool and stays as it is.
+  combinations" asks for.
 - **The columns pair up in the order they were picked**: A's first with B's
   first, A's second with B's second, and a row matches only when every pair
   does.

@@ -1827,25 +1827,20 @@ def test_discovery_lists_it_once_and_not_its_terminal():
     classes, errors = discover()
     names = [cls.name for cls in classes]
     assert names.count("Containers") == 1
-    assert names.count("Terminal") == 1
+    assert "Terminal" not in names          # t opens it; not in the menu
     assert EngineTerminal not in classes
 
 
 def test_the_plugin_menu_letters_are_the_documented_ones():
-    """The letters the changelog lists for 1.23.0, where Containers took
-    "l" and seven plug-ins moved along.  A new plug-in that moves them again
-    fails here, so its changelog can say so too."""
+    """The letters the changelog lists for 2.0.0, where fifteen plug-ins
+    left the menu and four of the seven left moved.  A new plug-in that moves
+    them again fails here, so its changelog can say so too."""
     names = [cls.name for cls in discover()[0]]
     letters = dict(zip(names, accelerators(names, reserved="c")))
     assert letters == {
-        "Build dataset": "b", "Checksum / verify": "a", "Clean table": "e",
-        "Compare panes": "h", "Containers": "l", "Disk usage": "d",
-        "Find duplicates": "f", "Find in other pane": "o", "Git": "g",
-        "Grep in other pane": "q", "Inspect file": "i", "JSON push": "u",
-        "Make archive": "m", "Multi-rename": "v", "Normalise text": "n",
-        "Processes": "p", "Profile table": "w", "Provost data": "x",
-        "Run remote script": "r", "SSH doctor": "s", "Tail file": "t",
-        "Terminal": "y",
+        "Compare panes": "a", "Containers": "b", "Find in other pane": "f",
+        "JSON push": "d", "Make archive": "m", "Processes": "p",
+        "SSH doctor": "s",
     }
 
 
@@ -1855,7 +1850,7 @@ def test_the_menu_offers_it_on_its_letter(engines, app, monkeypatch):
     app._plugin_mode()
     title, options = scripted.menus[0]
     row = next(i for i, o in enumerate(options) if o.startswith("Containers"))
-    assert scripted.menu_keys[0][row] == "l"
+    assert scripted.menu_keys[0][row] == "b"
     assert options[row] == ("Containers -- Podman or Docker images and "
                             "containers")
     app._close_plugin(app.left)

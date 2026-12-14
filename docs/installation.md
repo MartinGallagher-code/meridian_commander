@@ -2,7 +2,7 @@
 
 Meridian Commander needs Python 3.9 or newer on a POSIX system (Linux or
 macOS; on Windows it runs under WSL). The core runs on the standard library
-alone — the optional extras add remote access and faster data crunching.
+alone — the optional `ssh` extra adds remote access.
 
 ```bash
 # the install to use: local, FTP, and SFTP/SSH (remote panes, the in-pane
@@ -11,9 +11,6 @@ pip install "meridian-commander[ssh]"
 
 # local and FTP only, on the standard library alone
 pip install meridian-commander
-
-# optional: pandas acceleration for the data plug-ins' group-by on large files
-pip install "meridian-commander[data]"
 
 # or from a checkout
 pip install ".[ssh]"

@@ -350,7 +350,7 @@ accelerator letters, green buttons and drop shadows under every dialog — the
   `PgUp` scrolls back through what went off the top (so does the mouse
   wheel). Exiting the shell closes it too. `!` still hands a program the
   whole real terminal instead.
-- **Containers** (`p`, then `l`) — Podman or Docker in a pane: the images you
+- **Containers** (`p`, then `b`) — Podman or Docker in a pane: the images you
   have downloaded and the containers that are running (and the stopped ones,
   on `a`). `Enter` opens a shell inside a running container in the pane's own
   terminal; `p` pulls an image by name and `f` finds one in the registries,
@@ -360,16 +360,6 @@ accelerator letters, green buttons and drop shadows under every dialog — the
   searched in your own registry. Local panes; Podman is used when both are
   installed. See
   [Containers](https://meridian-commander.readthedocs.io/en/latest/usage.html#containers-podman-and-docker).
-- **Git** (`p`, then `g`) — the other pane's repository on keys: the changed
-  files grouped as staged, not staged, untracked and conflicted, under a
-  summary of the branch and its upstream; `Space` stages or unstages, `Enter`
-  shows the diff, `d` discards after asking, `c` commits and `A` amends.
-  Branches (`b`) to switch, make, merge and delete; the log (`l`) with the
-  graph, each commit's files and diffs; the stash (`s`). `f`, `u` and `P`
-  fetch, pull and push in the background, and git that needs to ask for a
-  credential gets the pane's terminal to ask in. `:` runs any git command.
-  Local panes. See
-  [Git](https://meridian-commander.readthedocs.io/en/latest/usage.html#git-a-repository-on-keys).
 - **Mouse support** — click to select, double-click to open, wheel to scroll,
   and **right-click for a context menu** of actions (view, edit, copy, move,
   rename, delete, tag, mkdir, new file, compare, head+tail, terminal).
@@ -378,8 +368,8 @@ accelerator letters, green buttons and drop shadows under every dialog — the
 - **Pane plug-ins** (`p`) — put a pane into plug-in mode: pick from discovered
   plug-ins and it takes over the pane, with access to the opposite pane's
   contents. Writing one takes a dozen lines (see [Plug-ins](https://meridian-commander.readthedocs.io/en/latest/plugins.html)); built-ins
-  include remote JSON push and run-remote-script over SSH, plus data tools for
-  profiling, cleaning and building CSV/TSV datasets.
+  include Containers, Processes, comparing the two panes, finding files,
+  making an archive, and JSON push and an SSH doctor over SSH.
 - **In-app configuration** (`C`) — edit `config.ini` and plug-in files in the
   built-in editor without leaving the app.
 - **A keystroke away from your shell** — `eval "$(meridian --shell-init bash)"`
@@ -398,9 +388,6 @@ pip install "meridian-commander[ssh]"
 
 # local and FTP only, on the standard library alone
 pip install meridian-commander
-
-# optional: pandas acceleration for the data plug-ins' group-by on large files
-pip install "meridian-commander[data]"
 
 # or from a checkout
 pip install ".[ssh]"
@@ -452,7 +439,6 @@ The manual is at **<https://meridian-commander.readthedocs.io/>**:
 | [Look and feel](https://meridian-commander.readthedocs.io/en/latest/look-and-feel.html) | the three colour schemes, and terminals without colour |
 | [Configuration](https://meridian-commander.readthedocs.io/en/latest/configuration.html) | `config.ini` and where it lives |
 | [Plug-ins](https://meridian-commander.readthedocs.io/en/latest/plugins.html) | what ships, and how to write one |
-| [Data tools](https://meridian-commander.readthedocs.io/en/latest/DATA_TOOLS.html) | profiling, cleaning and building datasets |
 | [Copying and synchronizing](https://meridian-commander.readthedocs.io/en/latest/transfers.html) | the second channel, and what the sync planner decides |
 | [Development](https://meridian-commander.readthedocs.io/en/latest/development.html) | the architecture, and what CI checks |
 | [Plug-in API](https://meridian-commander.readthedocs.io/en/latest/api.html) | `PluginContext`, `PanePlugin`, `InputOutputPlugin` |

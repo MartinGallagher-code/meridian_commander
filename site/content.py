@@ -74,7 +74,7 @@ MENUS: List[Tuple[str, List[Feature]]] = [
         ("Terminal inside the pane", "t",
          "A real terminal in the pane's directory, local or over the pane's own SSH "
          "connection."),
-        ("Containers", "p l",
+        ("Containers", "p b",
          "Podman or Docker images and containers; Enter opens a shell inside a running "
          "one."),
         ("A keystroke away from your shell", "Ctrl-O",
@@ -151,8 +151,6 @@ MENUS: List[Tuple[str, List[Feature]]] = [
     ("Your own tools", [
         ("Commands in the background", "&",
          "Dev servers and tail -f from a saved list, each with a terminal of its own."),
-        ("Git", "p g",
-         "The other pane's repository on keys: stage, diff, commit, amend, branches."),
         ("Pane plug-ins", "p",
          "A dozen lines of Python take over a pane, and see the other one."),
         ("In-app configuration", "C",

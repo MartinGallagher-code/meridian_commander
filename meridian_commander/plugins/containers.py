@@ -482,8 +482,7 @@ class EngineTerminal(TerminalPlugin):
     so the engine's reason can be read.
     """
 
-    # Not a plug-in of its own: discover() lists only classes with a name,
-    # and this one would otherwise inherit "Terminal".
+    # Not a plug-in of its own: discover() lists only classes with a name.
     name = ""
     description = ""
 

@@ -35,8 +35,6 @@ to a remote location, **Tab** to switch panes, and **F10** to quit.
   on a terminal without them.
 - **[Configuration](configuration.md)** — `config.ini` and where it lives.
 - **[Plug-ins](plugins.md)** — what ships, and how to write one.
-- **[Data tools tutorial](DATA_TOOLS.md)** — a walkthrough of profiling,
-  cleaning and building a dataset.
 - **[How copying and synchronizing work](transfers.md)** — the second channel,
   and what the sync planner decides.
 - **[Development](development.md)** — the architecture, and what CI checks.
@@ -65,7 +63,6 @@ usage
 look-and-feel
 configuration
 plugins
-DATA_TOOLS
 transfers
 development
 api

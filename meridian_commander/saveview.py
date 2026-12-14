@@ -25,9 +25,9 @@ here, once.
   SFTP, SSH or FTP pane as on a local one, and a remote close that fails --
   where paramiko and FTP actually send -- is a failed save, not a quiet one.
 
-The plug-ins write their output through the same two helpers,
-:func:`derive_output_path` and :func:`write_bytes`: they live here, in the
-core, and ``plugins/_tabular`` and ``plugins/_io`` hand them on.
+The plug-ins write their output through the same helper,
+:func:`write_bytes`: it lives here, in the core, and ``plugins/_io`` hands it
+on.
 """
 
 from __future__ import annotations

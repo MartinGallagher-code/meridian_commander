@@ -12,6 +12,42 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [2.0.0] — 2026-12-14
+
+### Removed
+
+- **Fifteen plug-ins are gone from the plug-in menu (`p`).** (MC-042)
+  Build dataset, Checksum / verify, Clean table, Disk usage, Find
+  duplicates, Git, Grep in other pane, Inspect file, Multi-rename, Normalise
+  text, Profile table, Provost data, Run remote script, Tail file and
+  Terminal. Seven stay: Compare panes, Containers, Find in other pane, JSON
+  push, Make archive, Processes and SSH doctor. This is a major version
+  because each of the fifteen worked in 1.31 and now does not exist.
+  - **The terminal itself stays.** `t` still opens a terminal in the pane,
+    and the background commands (`&`), a program run in a pane and a
+    container's shell are all still built on it; it is only no longer an
+    entry in the plug-in menu.
+  - **Their settings go too.** A new `config.ini` no longer has
+    `[plugin:run_remote_script]`, `[plugin:csv_profile]`,
+    `[plugin:csv_clean]` or `[plugin:csv_build]`; such sections in an
+    existing file are left alone and ignored. A user plug-in that imported
+    one of the removed modules, or the private `plugins._tabular` helpers,
+    fails to load and is listed as such in the menu.
+  - **The `data` extra and pandas are gone**: only the data plug-ins used
+    them. `pip install "meridian-commander[data]"` now installs the app with
+    a warning that there is no such extra.
+  - **The manual loses** the data tools tutorial, the Git section of the
+    usage guide and its `[plugin:git]` settings; the README and the website
+    lose the Git feature.
+
+### Changed
+
+- **Four of the seven plug-ins left have new letters in the menu**, since the
+  letters are handed out from a shorter list: Compare panes `a` (was `h`),
+  Containers `b` (was `l`), Find in other pane `f` (was `o`) and JSON push
+  `d` (was `u`). Make archive `m`, Processes `p` and SSH doctor `s` keep
+  theirs.
+
 ## [1.31.2] — 2026-12-12
 
 ### Changed
@@ -1600,6 +1636,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[2.0.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.2...v2.0.0
 [1.31.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.1...v1.31.2
 [1.31.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.0...v1.31.1
 [1.31.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.30.0...v1.31.0

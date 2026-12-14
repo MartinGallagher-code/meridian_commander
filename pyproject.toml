@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meridian-commander"
-version = "1.31.2"
+version = "2.0.0"
 description = "Two-pane terminal file manager (Midnight Commander style): local + SFTP/SSH/FTP panes, cross-location copy/move, bidirectional sync, in-pane terminal, viewer, editor, .xlsx grid, .docx document, .pptx slide, rendered Markdown, colour image and PDF browsers, zip/tar archives browsable as directories, and plug-ins."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -54,16 +54,10 @@ dependencies = []
 # plug-ins need paramiko; without it the app runs and reports what to install.
 ssh = ["paramiko>=2.7"]
 sftp = ["paramiko>=2.7"]        # kept as an alias of "ssh"
-# The data plugins (Profile/Clean/Build table) run on the standard library
-# alone; pandas only accelerates group-by aggregation on large files when
-# present. Everything degrades gracefully without it.
-data = ["pandas>=1.3"]
-# pandas is here so the pandas-backed group-by path is exercised by the tests
-# as well as the stdlib fallback; it stays optional for users.
 # pytest-timeout turns a wedged test into a failure instead of a run that
 # sits until the CI provider's own limit expires; ruff and mypy back the
 # lint job. All four are developer tooling, never needed to run the app.
-dev = ["paramiko>=2.7", "pandas>=1.3", "pytest>=7.0", "pytest-timeout>=2.1",
+dev = ["paramiko>=2.7", "pytest>=7.0", "pytest-timeout>=2.1",
        "coverage>=6.0", "ruff>=0.6", "mypy>=1.8", "build", "twine"]
 
 [project.scripts]
@@ -122,11 +116,10 @@ ignore_missing_imports = true
 #                       down the same function -- real confusion, no bug yet
 #   arg-type      (13)
 #   assignment    (10)
-#   list-item      (1)
 #   call-overload  (1)
 disable_error_code = [
     "attr-defined", "union-attr", "index", "arg-type", "assignment",
-    "list-item", "call-overload",
+    "call-overload",
     "import-untyped",   # paramiko, per the note above
 ]
 
