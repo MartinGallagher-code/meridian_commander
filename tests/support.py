@@ -133,6 +133,7 @@ class _ScriptedDialogs:
         self.toggle_answers = list(toggles)
         self.menus: list[tuple] = []
         self.menu_keys: list[list] = []   # shortcut letters each menu offered
+        self.menu_inline: list[bool] = []  # whether each lit them in the names
         self.menu_texts: list[str] = []   # the text each menu showed above
         self.prompts: list[str] = []
         self.prompt_toggles: list[list] = []   # the switches each prompt had
@@ -147,10 +148,11 @@ class _ScriptedDialogs:
         monkeypatch.setattr(dialogs, "message", self._message)
         monkeypatch.setattr(dialogs, "help_screen", self._help_screen)
 
-    def _menu(self, stdscr, title, options, keys=None, text=""):
+    def _menu(self, stdscr, title, options, keys=None, text="", inline=False):
         self.menus.append((title, list(options)))
         self.menu_keys.append(list(keys) if keys else [])
         self.menu_texts.append(text)
+        self.menu_inline.append(inline)
         answer = self.menu_answers.pop(0)
         if isinstance(answer, str):
             return next(i for i, o in enumerate(options) if answer in o)

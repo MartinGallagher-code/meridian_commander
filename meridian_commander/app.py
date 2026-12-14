@@ -2321,7 +2321,7 @@ class App:
     def _plugin_mode(self) -> None:
         """Offer the list of discovered plug-ins and open one in this pane."""
         from .plugin_api import PluginContext
-        from .plugins import discover
+        from .plugins import discover, menu_label, menu_letters
 
         panel = self.active
         classes, errors = discover()
@@ -2332,13 +2332,14 @@ class App:
             dialogs.message(self.stdscr, "Plug-ins", text)
             return
 
-        labels = [f"{cls.name} -- {cls.description}"[:56] for cls in classes]
-        # Every plug-in answers to a letter, like the presets menu -- so once
-        # the list is muscle-memory, opening one is "p" then a single keystroke
-        # rather than a walk down thirteen entries.  "c" is kept for Cancel.
-        keys = dialogs.accelerators([cls.name for cls in classes], reserved="c")
+        labels = [menu_label(cls) for cls in classes]
+        # Every plug-in answers to a letter of its own name, highlighted in
+        # it -- so once the list is muscle-memory, opening one is "p" then a
+        # single keystroke, and the letter is one you can see.
+        keys = menu_letters(classes)
         choice = dialogs.menu(self.stdscr, "Open plug-in",
-                              labels + ["Cancel"], keys=keys + ["c"])
+                              labels + ["Cancel"], keys=keys + ["c"],
+                              inline=True)
         if choice is None or choice == len(classes):
             return
         cls = classes[choice]

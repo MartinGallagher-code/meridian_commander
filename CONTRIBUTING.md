@@ -13,8 +13,7 @@ pip install -e ".[dev]"
 
 The core runs on the standard library alone. The `dev` extra adds what the
 checks need: `paramiko` (so the SSH and SFTP paths are exercised rather than
-skipped), `pandas` (so the accelerated group-by path is tested alongside the
-stdlib fallback), pytest, coverage, ruff and mypy.
+skipped), pytest, coverage, ruff and mypy.
 
 ## What CI will check
 

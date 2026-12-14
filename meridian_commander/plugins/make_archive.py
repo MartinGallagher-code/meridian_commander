@@ -44,7 +44,7 @@ class MakeArchive(InputOutputPlugin):
         Command("tar", "pack them into a .tar"),
         Command("tgz", "pack them into a .tar.gz"),
     )
-    description = "Pack the other pane's tagged files into a zip or tar"
+    description = "Zip or tar the other pane's tagged files"
     prompt = "F2 for formats, or type one> "
 
     @property

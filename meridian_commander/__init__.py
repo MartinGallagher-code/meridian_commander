@@ -8,7 +8,7 @@ bidirectional directory synchronization, a file viewer and a file editor.
 
 from __future__ import annotations
 
-__version__ = "1.31.2"
+__version__ = "2.0.0"
 
 from .app import main
 

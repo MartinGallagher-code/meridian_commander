@@ -70,7 +70,7 @@ class SshDoctor(InputOutputPlugin):
         Command("agent", "what ssh-add -l reports"),
         Command("convert", "convert a key to the modern format", arg="text"),
     )
-    description = "Inspect ~/.ssh keys and convert legacy ones to modern format"
+    description = "Check ~/.ssh keys, convert legacy ones"
     uses_other_pane = False  # ~/.ssh, wherever the panes are
     prompt = "F2 for commands, or type one> "
     @property

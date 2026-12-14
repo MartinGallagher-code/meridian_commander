@@ -82,8 +82,7 @@ class Editor:
         text = data.decode("utf-8", errors="replace")
         # CRLF is the one worth keeping: it is what a file from Windows has,
         # and it survives the round trip.  A lone CR (a file from before OS X)
-        # is read the same way and saved as LF, which is the conversion the
-        # "Normalise text" plug-in exists to make deliberately.
+        # is read the same way and saved as LF.
         if "\r\n" in text:
             self.line_ending = "\r\n"
         text = text.replace("\r\n", "\n").replace("\r", "\n")

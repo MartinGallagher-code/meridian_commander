@@ -618,34 +618,6 @@ def test_moving_between_two_places_in_one_archive_is_a_rename(
     assert rewrites == ["bundle.zip"]
 
 
-def test_multi_rename_inside_an_archive_rewrites_it_once(app, tmp_path,
-                                                         rewrites):
-    from meridian_commander.plugin_api import PluginContext
-    from meridian_commander.plugins.multi_rename import MultiRename
-
-    path = _into_archive(app, tmp_path, {"a.txt": "1", "b.txt": "2"})
-    app.right.selected = {"a.txt", "b.txt"}
-    ctx = PluginContext(app=app, own_panel=app.left, other_panel=app.right)
-    assert MultiRename(ctx).process("prefix x-") == "Renamed 2 file(s)."
-    assert sorted(_zip_contents(path)) == ["x-a.txt", "x-b.txt"]
-    assert rewrites == ["bundle.zip"]
-
-
-def test_multi_rename_says_when_the_archive_could_not_be_written(
-        app, tmp_path, monkeypatch):
-    from meridian_commander.plugin_api import PluginContext
-    from meridian_commander.plugins.multi_rename import MultiRename
-
-    path = _into_archive(app, tmp_path, {"a.txt": "1"})
-    app.right.selected = {"a.txt"}
-    _rewrite_fails(monkeypatch)
-    plugin = MultiRename(PluginContext(app=app, own_panel=app.left,
-                                       other_panel=app.right))
-    assert plugin.process("prefix x-") == "Renamed 0 file(s)."
-    assert any("none of it was saved" in line for line in plugin.output)
-    assert sorted(_zip_contents(path)) == ["a.txt"]
-
-
 # -- extract -------------------------------------------------------------------
 
 def test_an_archive_extracts_into_a_folder_of_its_own(app, tmp_path,

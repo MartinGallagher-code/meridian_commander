@@ -509,6 +509,37 @@ def test_j_and_k_still_move_when_letters_are_offered(monkeypatch):
     assert choice == 1
 
 
+def _inline_menu(monkeypatch, options, accel, keys):
+    captured = scripted_menu(monkeypatch, keys)
+    choice = with_curses_screen(24, 60, lambda stdscr: dialogs.menu(
+        stdscr, "Open plug-in", options, accel, inline=True))
+    return choice, captured["window"].drawn
+
+
+def test_an_inline_letter_is_lit_where_it_is_in_the_option(monkeypatch):
+    choice, drawn = _inline_menu(monkeypatch, ["Compare panes", "Cancel"],
+                                 ["o", "c"], [ord("o")])
+    assert choice == 0
+    texts = [d for d in drawn if len(d) > 2 and isinstance(d[2], str)]
+    # No letter column: the row starts with the option itself ...
+    row = next(d for d in texts if d[2].startswith(" Compare panes"))
+    # ... and its "o" is painted again, on its own, over the one in Compare.
+    assert (row[0], row[1] + 2, "o") in [(d[0], d[1], d[2]) for d in texts]
+    cancel = next(d for d in texts if d[2].startswith(" Cancel"))
+    assert (cancel[0], cancel[1] + 1, "C") in [(d[0], d[1], d[2])
+                                               for d in texts]
+
+
+def test_an_inline_letter_the_option_lacks_goes_in_front(monkeypatch):
+    choice, drawn = _inline_menu(monkeypatch, ["Mine", "Cancel"],
+                                 ["q", None], [curses.KEY_DOWN, 10])
+    assert choice == 1
+    texts = [d[2] for d in drawn if len(d) > 2 and isinstance(d[2], str)]
+    assert any(t.startswith(" q  Mine") for t in texts)
+    # An option with no letter at all is not indented for one.
+    assert any(t.startswith(" Cancel") for t in texts)
+
+
 # -- assigning the letters -----------------------------------------------------
 
 def test_a_name_gets_its_own_initial():
@@ -546,6 +577,36 @@ def test_a_list_longer_than_the_alphabet_runs_out_honestly():
     assert keys[-6:] == [None] * 6
     given = [k for k in keys if k]
     assert len(set(given)) == len(given)     # and never the same letter twice
+
+
+def test_within_a_taken_initial_gives_way_to_a_later_words():
+    keys = dialogs.accelerators(["Search", "SSH doctor"], reserved="c",
+                                within=True)
+    assert keys == ["s", "d"]
+
+
+def test_within_falls_back_to_a_letter_in_the_name():
+    keys = dialogs.accelerators(["Compare panes", "Containers", "Processes"],
+                                reserved="c", within=True)
+    # Compare panes' later word starts with Processes' initial, so it takes
+    # its own next free letter, "o"; Containers, after it, has "n".
+    assert keys == ["o", "n", "p"]
+
+
+def test_later_initials_are_handed_out_before_letters_inside_names():
+    """One name's inside letter cannot take what another's next word starts with."""
+    keys = dialogs.accelerators(["Xd", "Yz door"], reserved="xy", within=True)
+    # Without that order Xd would take "d" from inside itself first.
+    assert keys[1] == "d"
+    assert keys[0] == "a"           # Xd has nothing left, so the alphabet
+
+
+def test_within_a_name_with_no_free_letter_takes_the_alphabet():
+    keys = dialogs.accelerators(["ab", "ab"], within=True)
+    assert keys[0] == "a"
+    assert keys[1] == "b"
+    keys = dialogs.accelerators(["a", "a"], within=True)
+    assert keys[0] == "a" and keys[1] not in (None, "a")
 
 
 def test_a_dialog_over_a_screen_that_cannot_cast_a_shadow(monkeypatch):

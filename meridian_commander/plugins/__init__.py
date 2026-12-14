@@ -83,6 +83,43 @@ def discover() -> tuple[list[type], list[str]]:
     return classes, errors
 
 
+#: How wide a plug-in's row in the menu may be, name and description, so the
+#: menu fits an 80-column terminal with room to spare.
+MENU_LABEL_WIDTH = 56
+
+
+def menu_letters(classes: list[type]) -> list[str | None]:
+    """The letter each plug-in answers to in the menu, in the order given.
+
+    Each is a letter of the plug-in's own name -- its initial where that is
+    free, else a later word's initial, else another letter in it -- and the
+    menu highlights it there, as the menu bar does its hot letters.  "c" is
+    Cancel's, as in every other menu with a Cancel row.
+    """
+    from ..dialogs import accelerators
+
+    return accelerators([cls.name for cls in classes], reserved="c",
+                        within=True)
+
+
+def menu_label(cls: type, width: int = MENU_LABEL_WIDTH) -> str:
+    """``Name -- description``, cut at a word with "..." if it is too wide.
+
+    A description cut wherever the width ran out ended mid-word ("on this
+    pane's ho"); the built-ins' own fit, so this is for plug-ins of your own.
+    """
+    name, description = cls.name, getattr(cls, "description", "")
+    label = f"{name} -- {description}" if description else name
+    if len(label) <= width:
+        return label
+    room = width - len("...")
+    cut = label[:room + 1].rsplit(" ", 1)[0].rstrip(" -,;:")
+    if len(cut) <= len(name):
+        # Not one whole word of the description fits.
+        return label[:room].rstrip() + "..."
+    return cut + "..."
+
+
 def _collect(mod, classes: list[type], seen: set[str]) -> None:
     for obj in vars(mod).values():
         if (isinstance(obj, type)

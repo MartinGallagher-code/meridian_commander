@@ -1453,8 +1453,8 @@ class _FTPReader:
     The queue is bounded, which is what keeps a large file from being held in
     memory -- and which is why :meth:`close` has work to do.  A reader that
     stops early is the common case, not the exception: a cancelled copy, a
-    viewer taking only its first megabytes, "Inspect file" taking 256 bytes of
-    whatever the cursor is on.  The worker is then blocked in ``put`` on a full
+    viewer taking only its first megabytes, a file-type check taking the first
+    few bytes of whatever the cursor is on.  The worker is then blocked in ``put`` on a full
     queue with nobody to empty it, and stays blocked for the life of the
     process, holding the transfer open.
     """

@@ -32,7 +32,7 @@ class ComparePanes(InputOutputPlugin):
         Command("", "compare by name, size and time", label="compare"),
         Command("hash", "compare file contents byte-for-byte"),
     )
-    description = "Diff this pane's tree against the other pane's"
+    description = "What differs between the two trees"
     prompt = "Enter=compare, F2 for options> "
 
     @property

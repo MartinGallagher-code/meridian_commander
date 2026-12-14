@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Martin J. Gallagher
-"""The two SSH-backed plug-ins, against a paramiko-shaped stand-in.
+"""The SSH-backed JSON push plug-in, against a paramiko-shaped stand-in.
 
-No network and no paramiko: the plug-ins reach the server through
+No network and no paramiko: the plug-in reaches the server through
 ``_open_ssh_client``, so replacing that is enough to drive every path.
 """
 
@@ -14,7 +14,6 @@ import pytest
 
 from meridian_commander.filesystems import FileSystemError
 from meridian_commander.plugins.json_push import JsonPush
-from meridian_commander.plugins.run_remote_script import RunRemoteScript
 
 
 # -- paramiko-shaped stand-ins -------------------------------------------------
@@ -68,110 +67,13 @@ class _FakeTransport:
         return self.channel
 
 
-class _FakeExec:
-    """The (stdin, stdout, stderr) triple exec_command hands back."""
-
-    class _Out:
-        def __init__(self, data, status=0):
-            self._data = data
-            self.channel = self
-
-        def read(self):
-            return self._data
-
-        def recv_exit_status(self):
-            return self.status
-
-    def __init__(self, out=b"", err=b"", status=0):
-        self.stdout = self._Out(out)
-        self.stdout.status = status
-        self.stderr = self._Out(err)
-        self.stderr.status = status
-
-
 class _FakeClient:
-    def __init__(self, channel=None, active=True, exec_result=None,
-                 sftp=None, sftp_error=None):
+    def __init__(self, channel=None, active=True):
         self.transport = _FakeTransport(channel, active)
         self.closed = False
-        self.commands = []
-        self.exec_result = exec_result or _FakeExec()
-        self._sftp = sftp
-        self._sftp_error = sftp_error
 
     def get_transport(self):
         return self.transport
-
-    def close(self):
-        self.closed = True
-
-    def open_sftp(self):
-        if self._sftp_error is not None:
-            raise self._sftp_error
-        return self._sftp
-
-    def exec_command(self, command, timeout=None):
-        self.commands.append(command)
-        if command.startswith("cat > "):
-            return _ShellUpload(self)
-        result = self.exec_result
-        return None, result.stdout, result.stderr
-
-
-class _ShellUpload(tuple):
-    """The triple returned when a script is streamed in through the shell."""
-
-    def __new__(cls, client, status=0):
-        stdin = _UploadStdin(client, status)
-        stdout = stdin.channel_holder
-        return super().__new__(cls, (stdin, stdout, None))
-
-
-class _UploadStdin:
-    def __init__(self, client, status):
-        self.client = client
-        self.written = b""
-        self.channel = self
-
-        class _Holder:
-            channel = self
-
-        self.channel_holder = _Holder()
-        self._status = status
-
-    def write(self, data):
-        self.written = data
-        self.client.uploaded = data
-
-    def shutdown_write(self):
-        pass
-
-    def recv_exit_status(self):
-        return self.client.upload_status
-
-
-class _FakeSftpFile:
-    def __init__(self, store, name):
-        self.store = store
-        self.name = name
-
-    def write(self, data):
-        self.store[self.name] = data
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-
-class _FakeSftp:
-    def __init__(self):
-        self.files: dict = {}
-        self.closed = False
-
-    def open(self, name, mode):
-        return _FakeSftpFile(self.files, name)
 
     def close(self):
         self.closed = True
@@ -192,10 +94,6 @@ def ssh(monkeypatch):
         return opened
 
     return install
-
-
-def _configure(plugin, attr, **values):
-    getattr(plugin, attr).update(values)
 
 
 # -- JSON push -----------------------------------------------------------------
@@ -351,132 +249,3 @@ def test_json_push_closes_its_connection_on_exit(ctx, ssh, monkeypatch):
     assert client.closed is True
     assert plugin._client is None
     plugin.on_exit()                     # a second close is harmless
-
-
-# -- run remote script ---------------------------------------------------------
-
-@pytest.fixture
-def script(tmp_path):
-    path = tmp_path / "deploy.sh"
-    path.write_text("#!/bin/sh\necho hello\n")
-    return path
-
-
-def _runner(ctx, script, **config):
-    plugin = RunRemoteScript(ctx)
-    plugin.cfg.update({"host": "server", "username": "deploy",
-                       "script": str(script), **config})
-    return plugin
-
-
-def test_run_script_greeting_when_unconfigured(ctx):
-    plugin = RunRemoteScript(ctx)
-    plugin.cfg.update({"host": "", "script": ""})
-    assert "Not configured yet" in plugin.greeting
-
-
-def test_run_script_greeting_names_the_script_and_target(ctx, script):
-    plugin = _runner(ctx, script)
-    greeting = plugin.greeting
-    assert "deploy.sh" in greeting
-    assert "deploy@server:/tmp" in greeting
-
-
-def test_run_script_needs_a_script(ctx):
-    plugin = RunRemoteScript(ctx)
-    plugin.cfg.update({"host": "server", "username": "deploy", "script": ""})
-    assert "No script configured" in plugin.process("")
-
-
-def test_run_script_reports_a_missing_script(ctx, tmp_path):
-    plugin = RunRemoteScript(ctx)
-    plugin.cfg.update({"host": "server", "username": "deploy",
-                       "script": str(tmp_path / "absent.sh")})
-    assert "Script not found" in plugin.process("")
-
-
-def test_run_script_needs_configuring(ctx, script):
-    plugin = RunRemoteScript(ctx)
-    plugin.cfg.update({"host": "", "username": "", "script": str(script)})
-    with pytest.raises(RuntimeError, match="Not configured"):
-        plugin.process("")
-
-
-def test_run_script_uploads_over_sftp_and_runs_it(ctx, ssh, script):
-    sftp = _FakeSftp()
-    client = _FakeClient(sftp=sftp,
-                         exec_result=_FakeExec(out=b"hello\n", status=0))
-    ssh(client)
-    result = _runner(ctx, script).process("")
-    assert sftp.files["/tmp/deploy.sh"] == script.read_bytes()
-    assert sftp.closed is True
-    assert result == ["hello", "(exit 0)"]
-    assert "sh /tmp/deploy.sh" in client.commands[-1]
-
-
-def test_run_script_quotes_the_arguments_it_is_given(ctx, ssh, script):
-    client = _FakeClient(sftp=_FakeSftp(), exec_result=_FakeExec())
-    ssh(client)
-    _runner(ctx, script).process("one 'two three'")
-    assert "'two three'" in client.commands[-1]
-
-
-def test_run_script_reports_stderr_and_a_failing_exit_status(ctx, ssh, script):
-    client = _FakeClient(sftp=_FakeSftp(),
-                         exec_result=_FakeExec(out=b"partial\n",
-                                               err=b"boom\n", status=3))
-    ssh(client)
-    assert _runner(ctx, script).process("") == ["partial", "! boom", "(exit 3)"]
-
-
-def test_run_script_falls_back_to_the_shell_when_sftp_is_unavailable(ctx, ssh,
-                                                                     script):
-    client = _FakeClient(sftp_error=OSError("sftp disabled"),
-                         exec_result=_FakeExec(out=b"ran\n"))
-    client.upload_status = 0
-    ssh(client)
-    result = _runner(ctx, script).process("")
-    assert client.uploaded == script.read_bytes()
-    assert any(c.startswith("cat > ") for c in client.commands)
-    assert result == ["ran", "(exit 0)"]
-
-
-def test_run_script_reports_a_failed_shell_upload(ctx, ssh, script):
-    client = _FakeClient(sftp_error=OSError("sftp disabled"))
-    client.upload_status = 1
-    ssh(client)
-    with pytest.raises(RuntimeError, match="could not upload"):
-        _runner(ctx, script).process("")
-
-
-def test_run_script_honours_the_configured_interpreter_and_directory(ctx, ssh,
-                                                                     script):
-    client = _FakeClient(sftp=_FakeSftp(), exec_result=_FakeExec())
-    ssh(client)
-    _runner(ctx, script, interpreter="bash", remote_dir="/opt/run/").process("")
-    command = client.commands[-1]
-    assert "cd /opt/run/" in command
-    assert "bash /opt/run/deploy.sh" in command
-
-
-def test_run_script_reuses_and_redials_its_connection(ctx, ssh, script):
-    client = _FakeClient(sftp=_FakeSftp(), exec_result=_FakeExec())
-    opened = ssh(client)
-    plugin = _runner(ctx, script)
-    plugin.process("")
-    plugin.process("")
-    assert len(opened) == 1
-
-    client.transport = _FakeTransport(active=False)
-    plugin.process("")
-    assert len(opened) == 2
-
-
-def test_run_script_closes_its_connection_on_exit(ctx, ssh, script):
-    client = _FakeClient(sftp=_FakeSftp(), exec_result=_FakeExec())
-    ssh(client)
-    plugin = _runner(ctx, script)
-    plugin.process("")
-    plugin.on_exit()
-    assert client.closed is True
-    plugin.on_exit()

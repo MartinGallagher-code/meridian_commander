@@ -137,14 +137,14 @@ def help_keys() -> Set[str]:
 def plugin_letters() -> Dict[str, str]:
     """The letter each built-in plug-in answers to after ``p``, as the app
     gives them on a fresh install (plug-ins of your own can move them)."""
-    from meridian_commander import dialogs, plugins
+    from meridian_commander import plugins
     saved = plugins.plugin_dirs
     plugins.plugin_dirs = lambda: [plugins.builtin_plugin_dir()]  # type: ignore
     try:
         classes, _ = plugins.discover()
     finally:
         plugins.plugin_dirs = saved  # type: ignore
-    letters = dialogs.accelerators([cls.name for cls in classes], reserved="c")
+    letters = plugins.menu_letters(classes)
     return dict(zip(letters, (cls.name for cls in classes)))
 
 

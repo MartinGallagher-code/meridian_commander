@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Martin J. Gallagher
-"""Built-in plugin: a terminal running *inside* the pane.
+"""A terminal running *inside* the pane, opened with ``t``.
+
+It is built like a plug-in, and the command pane, the program pane,
+background jobs and the container terminals are all built on it, but since
+MC-042 it is not offered in the plug-in menu: ``t`` is the way in.
 
 The terminal appears in the pane's rectangle (the other pane keeps working
 normally) and follows the pane's location:
@@ -427,7 +431,10 @@ def set_size(fd: int, rows: int, cols: int) -> None:
 # -- the plug-in ---------------------------------------------------------------
 
 class TerminalPlugin(PanePlugin):
-    name = "Terminal"
+    # Not offered in the plug-in menu (MC-042): discover() lists only classes
+    # with a name, and ``t`` opens this one.  Subclasses that are menu entries
+    # give themselves a name.
+    name = ""
     description = "Shell inside this pane (local pty, or SSH for remote panes)"
     # A shell wants the whole width.  Its one use of the other pane, Ctrl-]
     # then Tab, goes through focus_other, which keeps it in view beside that
