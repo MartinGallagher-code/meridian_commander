@@ -74,7 +74,7 @@ MENUS: List[Tuple[str, List[Feature]]] = [
         ("Terminal inside the pane", "t",
          "A real terminal in the pane's directory, local or over the pane's own SSH "
          "connection."),
-        ("Containers", "p b",
+        ("Containers", "p n",
          "Podman or Docker images and containers; Enter opens a shell inside a running "
          "one."),
         ("A keystroke away from your shell", "Ctrl-O",

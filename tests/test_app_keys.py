@@ -585,6 +585,10 @@ def test_the_plugin_menu_offers_a_letter_per_plugin(app, monkeypatch):
     title, options = scripted.menus[0]
     make_row = next(i for i, o in enumerate(options) if "Make archive" in o)
     assert keys[make_row] == "m"
+    # Each letter is in its plug-in's name, and drawn there.
+    assert scripted.menu_inline[0] is True
+    for key, option in zip(keys, options):
+        assert key in option.split(" -- ")[0].lower()
     app.left.plugin = None
 
 

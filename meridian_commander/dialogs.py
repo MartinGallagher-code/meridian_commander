@@ -486,13 +486,21 @@ def prompt(stdscr, title: str, label: str, default: str = "",
 NAVIGATION_KEYS = "jk"
 
 
-def accelerators(names: list[str], reserved: str = "") -> list[str | None]:
+def accelerators(names: list[str], reserved: str = "",
+                 within: bool = False) -> list[str | None]:
     """One shortcut letter per name -- its own initial wherever that is free.
 
     The first letter is the one worth remembering ("w" for "work"), so every
     name gets a shot at its own before anything falls back to the alphabet in
     order; otherwise a name early in the list could take, as a fallback, the
     letter a later one is actually named for.
+
+    ``within`` keeps a name whose initial is taken to letters it has: the
+    first letter of one of its later words ("d" for "SSH doctor"), and failing
+    that any letter in it ("o" for "Compare panes"), every name getting its
+    chance at a later word's initial before any falls back to the rest.  A
+    menu that highlights the letter in the name (:func:`menu`'s ``inline``)
+    then shows why each one answers to its key.
 
     ``reserved`` holds letters the caller has already promised elsewhere in the
     same menu.  Names left over at the end -- a list longer than the alphabet --
@@ -502,11 +510,24 @@ def accelerators(names: list[str], reserved: str = "") -> list[str | None]:
     taken = set(NAVIGATION_KEYS) | set(reserved)
     keys: list[str | None] = [None] * len(names)
 
+    def free(letter: str) -> bool:
+        return letter.isascii() and letter.isalpha() and letter not in taken
+
     for i, name in enumerate(names):
         initial = name[:1].lower()
-        if initial.isascii() and initial.isalpha() and initial not in taken:
+        if free(initial):
             taken.add(initial)
             keys[i] = initial
+
+    if within:
+        later_initials = [[word[0] for word in name.lower().split()[1:]]
+                          for name in names]
+        for candidates in (later_initials, [list(n.lower()) for n in names]):
+            for i, letters in enumerate(candidates):
+                if keys[i] is None:
+                    keys[i] = next((c for c in letters if free(c)), None)
+                    if keys[i] is not None:
+                        taken.add(keys[i])
 
     spare = (c for c in "abcdefghijklmnopqrstuvwxyz" if c not in taken)
     for i, key in enumerate(keys):
@@ -516,7 +537,8 @@ def accelerators(names: list[str], reserved: str = "") -> list[str | None]:
 
 
 def menu(stdscr, title: str, options: list[str],
-         keys: list[str | None] | None = None, text: str = "") -> int | None:
+         keys: list[str | None] | None = None, text: str = "",
+         inline: bool = False) -> int | None:
     """Vertical single-choice menu.  Returns the selected index or None.
 
     A list too long for the screen (a well stocked preset list on a short
@@ -529,14 +551,33 @@ def menu(stdscr, title: str, options: list[str],
     whole point is to skip the walk down the list -- so a menu of saved
     locations answers to a keystroke.
 
+    ``inline`` draws each letter where it first appears in its own option,
+    the way the menu bar draws its hot letters, instead of down the left: for
+    options whose letters come from their names (``accelerators``' ``within``).
+    An option whose letter is not in it still gets it, in front.
+
     ``text`` is shown above the options, a blank row under it: what the
     choice is about, when the title alone cannot say it.  A short screen
     gives the options the room first and cuts the text.
     """
     header = text.split("\n") + [""] if text else []
-    gutter = 3 if keys else 0     # "x  " down the left of every row
+    # Each row's text and where in it the letter is painted (-1: none).
+    rows: list[tuple[str, int]] = []
+    for i, option in enumerate(options):
+        key = keys[i] if keys else None
+        at = option.lower().find(key) if key and inline else -1
+        if at >= 0:
+            rows.append((option, at))
+        elif key:
+            rows.append((f"{key}  {option}", 0))
+        elif keys and not inline:
+            # Options without a letter still indent, so one row without a
+            # shortcut does not step the whole column sideways.
+            rows.append((f"   {option}", -1))
+        else:
+            rows.append((option, -1))
     width = max(len(title) + 8,
-                max((len(o) for o in options), default=0) + 7 + gutter,
+                max((len(shown) for shown, _ in rows), default=0) + 7,
                 max((len(line) for line in header), default=0) + 6, 32)
     win = _center(stdscr, len(options) + 2 + len(header), width)
     win_h, win_w = win.getmaxyx()
@@ -556,15 +597,11 @@ def menu(stdscr, title: str, options: list[str],
             i = top + row
             selected = i == idx
             role = "sel" if selected else "input"
-            prefix = ""
-            if keys:
-                # Options without a letter still indent, so one row without a
-                # shortcut does not step the whole column sideways.
-                prefix = f"{keys[i]}  " if keys[i] else "   "
-            label = f" {prefix}{options[i]} ".ljust(row_w)[:row_w]
+            shown, at = rows[i]
+            label = f" {shown} ".ljust(row_w)[:row_w]
             theme.paint(win, first + row, 1, label, role)
-            if keys and keys[i]:
-                theme.paint(win, first + row, 2, keys[i],
+            if 0 <= at < row_w - 1:
+                theme.paint(win, first + row, 2 + at, shown[at],
                             "selhot" if selected else "dialoghot")
         theme.scrollbar(win, first, win_w - 2, body, top, body, len(options))
         win.refresh()

@@ -2,9 +2,24 @@
 
 Press **`p`** (or F11) to put the active pane into **plug-in mode**: a menu
 lists the discovered plug-ins and the chosen one takes over that pane. Each
-plug-in answers to a letter in that menu (just like the presets menu), so once
-the list is familiar, opening one is `p` then a single keystroke rather than a
-walk down the list. The
+plug-in answers to a letter of its own name, highlighted in it the way the
+menu bar highlights its letters: its initial where that is free, otherwise
+the first letter of a later word, otherwise another letter it has (`c` is
+Cancel's). So once the list is familiar, opening one is `p` then a single
+keystroke rather than a walk down the list. The built-ins answer to:
+
+| Letter | Plug-in |
+| --- | --- |
+| `o` | Compare panes |
+| `n` | Containers |
+| `f` | Find in other pane |
+| `u` | JSON push |
+| `m` | Make archive |
+| `p` | Processes |
+| `s` | SSH doctor |
+
+A plug-in of your own takes its letter by the same rule, so adding one can
+move a built-in's. The
 plug-in can see the **opposite pane** — its filesystem (local or remote), its
 directory and entries — so it can do work on whatever you have open next to
 it. `Esc` closes the plug-in and returns the pane to its file listing; `Tab`

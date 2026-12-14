@@ -42,6 +42,54 @@ def test_the_menu_offers_exactly_the_kept_builtins(tmp_path, monkeypatch):
                      "JSON push", "Make archive", "Processes", "SSH doctor"]
 
 
+def test_each_builtin_answers_to_a_letter_of_its_own_name(tmp_path,
+                                                         monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    classes = plugins.discover()[0]
+    letters = dict(zip((c.name for c in classes),
+                       plugins.menu_letters(classes)))
+    assert letters == {
+        "Compare panes": "o", "Containers": "n", "Find in other pane": "f",
+        "JSON push": "u", "Make archive": "m", "Processes": "p",
+        "SSH doctor": "s",
+    }
+    for name, letter in letters.items():
+        assert letter in name.lower()
+    assert "c" not in letters.values()            # Cancel's
+
+
+def test_every_builtins_menu_row_fits_without_being_cut():
+    for cls in plugins.discover()[0]:
+        label = plugins.menu_label(cls)
+        assert label == f"{cls.name} -- {cls.description}"
+        assert len(label) <= plugins.MENU_LABEL_WIDTH
+
+
+class _Described:
+    name = "Mine"
+    description = "Search every file under the other pane for a word"
+
+
+def test_a_long_description_is_cut_at_a_word():
+    label = plugins.menu_label(_Described, width=30)
+    assert label == "Mine -- Search every file..."
+    assert len(label) <= 30
+
+
+def test_a_description_with_no_whole_word_room_is_cut_where_it_must_be():
+    class Wordy(_Described):
+        description = "Supercalifragilisticexpialidocious"
+    label = plugins.menu_label(Wordy, width=20)
+    assert label == "Mine -- Supercali..."
+    assert len(label) == 20
+
+
+def test_a_plugin_without_a_description_is_just_its_name():
+    class Bare(_Described):
+        description = ""
+    assert plugins.menu_label(Bare) == "Mine"
+
+
 def test_the_search_path_starts_with_the_builtins(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     dirs = plugins.plugin_dirs()

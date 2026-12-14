@@ -350,7 +350,7 @@ accelerator letters, green buttons and drop shadows under every dialog — the
   `PgUp` scrolls back through what went off the top (so does the mouse
   wheel). Exiting the shell closes it too. `!` still hands a program the
   whole real terminal instead.
-- **Containers** (`p`, then `b`) — Podman or Docker in a pane: the images you
+- **Containers** (`p`, then `n`) — Podman or Docker in a pane: the images you
   have downloaded and the containers that are running (and the stopped ones,
   on `a`). `Enter` opens a shell inside a running container in the pane's own
   terminal; `p` pulls an image by name and `f` finds one in the registries,

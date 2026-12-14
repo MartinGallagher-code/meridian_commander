@@ -25,10 +25,9 @@ import types
 import pytest
 
 from meridian_commander.app import App
-from meridian_commander.dialogs import accelerators
 from meridian_commander.plugin_api import PluginContext
 from meridian_commander.plugins import containers as containers_mod
-from meridian_commander.plugins import discover
+from meridian_commander.plugins import discover, menu_letters
 from meridian_commander.plugins.containers import (
     IMAGES_FORMAT, PS_FORMAT, SEARCH_FORMAT, ContainersPlugin, EngineTerminal,
     age_seconds, find_engine, names_registry, normalise_registry,
@@ -1833,13 +1832,14 @@ def test_discovery_lists_it_once_and_not_its_terminal():
 
 def test_the_plugin_menu_letters_are_the_documented_ones():
     """The letters the changelog lists for 2.0.0, where fifteen plug-ins
-    left the menu and four of the seven left moved.  A new plug-in that moves
-    them again fails here, so its changelog can say so too."""
-    names = [cls.name for cls in discover()[0]]
-    letters = dict(zip(names, accelerators(names, reserved="c")))
+    left the menu and each of the seven left answers to a letter of its own
+    name.  A new plug-in that moves them fails here, so its changelog can say
+    so too."""
+    classes = discover()[0]
+    letters = dict(zip((cls.name for cls in classes), menu_letters(classes)))
     assert letters == {
-        "Compare panes": "a", "Containers": "b", "Find in other pane": "f",
-        "JSON push": "d", "Make archive": "m", "Processes": "p",
+        "Compare panes": "o", "Containers": "n", "Find in other pane": "f",
+        "JSON push": "u", "Make archive": "m", "Processes": "p",
         "SSH doctor": "s",
     }
 
@@ -1850,7 +1850,7 @@ def test_the_menu_offers_it_on_its_letter(engines, app, monkeypatch):
     app._plugin_mode()
     title, options = scripted.menus[0]
     row = next(i for i, o in enumerate(options) if o.startswith("Containers"))
-    assert scripted.menu_keys[0][row] == "b"
+    assert scripted.menu_keys[0][row] == "n"
     assert options[row] == ("Containers -- Podman or Docker images and "
                             "containers")
     app._close_plugin(app.left)

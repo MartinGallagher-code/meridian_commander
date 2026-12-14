@@ -1342,7 +1342,7 @@ The list lives in `~/.config/meridian-commander/commands.ini` — see
 
 ## Containers: Podman and Docker
 
-**Containers** (`p`, then `b`) puts this machine's Podman or Docker in the
+**Containers** (`p`, then `n`) puts this machine's Podman or Docker in the
 active pane: what you have downloaded, what is running, a way to download
 more, and a way into a running container. It runs the `podman` or `docker`
 command line, the same commands you would type, and nothing else: no SDK and

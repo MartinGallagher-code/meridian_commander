@@ -42,11 +42,19 @@ own section here, so not every version below is published to PyPI.
 
 ### Changed
 
-- **Four of the seven plug-ins left have new letters in the menu**, since the
-  letters are handed out from a shorter list: Compare panes `a` (was `h`),
-  Containers `b` (was `l`), Find in other pane `f` (was `o`) and JSON push
-  `d` (was `u`). Make archive `m`, Processes `p` and SSH doctor `s` keep
-  theirs.
+- **Every plug-in answers to a letter of its own name, highlighted in it.**
+  The plug-in menu draws each letter inside the plug-in's name, as the menu
+  bar draws its hot letters, instead of in a column down the left. A name
+  whose initial is taken gets the first letter of a later word, and failing
+  that another letter it has, rather than whatever the alphabet had spare
+  (in 1.31, `l` for Containers and `y` for Terminal). The seven:
+  Compare panes `o` (was `h`), Containers `n` (was `l`), Find in other pane
+  `f` (was `o`), JSON push `u`, Make archive `m`, Processes `p` and SSH
+  doctor `s`. `c` is still Cancel's.
+- **The menu's descriptions are whole.** Each row was cut at 56 columns
+  wherever that fell ("…on this pane's ho"); the built-ins' descriptions are
+  rewritten to fit, and one of your own that is too long is cut at a word,
+  with "...".
 
 ## [1.31.2] — 2026-12-12
 

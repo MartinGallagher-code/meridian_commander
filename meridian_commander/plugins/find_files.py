@@ -19,7 +19,7 @@ MAX_DEPTH = 12
 
 class FindFiles(InputOutputPlugin):
     name = "Find in other pane"
-    description = "Recursively search the other pane's directory by name"
+    description = "Search the other pane by name"
     prompt = "pattern> "
 
     @property

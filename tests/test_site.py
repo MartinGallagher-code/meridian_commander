@@ -242,7 +242,7 @@ def test_a_key_the_help_does_not_name_is_refused():
 
 def test_plug_in_letters_are_the_apps():
     letters = build.plugin_letters()
-    assert letters["p"] == "Processes" and letters["b"] == "Containers"
+    assert letters["p"] == "Processes" and letters["n"] == "Containers"
     assert build.check_plugins(content.MENUS, letters) == []
     wrong = [("Remote", [("Containers", "p p", "line")])]
     assert build.check_plugins(wrong, letters) == [
