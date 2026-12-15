@@ -12,6 +12,20 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [2.0.1] — 2026-12-15
+
+### Added
+
+- **A contributor licence agreement, `CLA.md`.** (MC-043) Meridian
+  Commander is GPL-3.0-or-later and may also be offered under commercial
+  licences, so every pull request now needs its author's agreement to it,
+  which lets a contribution be offered both ways; contributors keep their
+  copyright. It is shared_tools' `templates/CLA.md`, unchanged.
+  `CONTRIBUTING.md` says how to agree, the pull request template carries
+  the line that agrees, the README's *Contributing* section links it, and
+  the sdist ships it beside `CONTRIBUTING.md`. Nothing the program does
+  changed.
+
 ## [2.0.0] — 2026-12-14
 
 ### Removed
@@ -1644,6 +1658,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[2.0.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.2...v2.0.0
 [1.31.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.1...v1.31.2
 [1.31.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.0...v1.31.1
