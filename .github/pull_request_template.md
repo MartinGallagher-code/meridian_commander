@@ -30,3 +30,7 @@ If the change touches drawing or key handling, say which terminal you tried it
 in. If it touches a remote backend, say whether you tested against a real
 server as well as the suite.
 -->
+
+## Contributor licence agreement
+
+I have read CLA.md and agree to it for this contribution and my later ones.

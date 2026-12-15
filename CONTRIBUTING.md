@@ -153,8 +153,25 @@ Plug-ins live in `meridian_commander/plugins/` in the source tree, or in
 user to remember the word. `docs/plugins.md` and `meridian_commander/
 plugin_api.py` have the details.
 
+## The contributor licence agreement
+
+Meridian Commander is GPL-3.0-or-later, and may also be offered under
+commercial licences. So that a contribution can be offered both ways, every
+pull request needs its author's agreement to the
+[contributor licence agreement](CLA.md). You keep the copyright in your
+work. Agree by leaving this line in the pull request's description (the
+template has it):
+
+> I have read CLA.md and agree to it for this contribution and my later ones.
+
+Once is enough: it covers your later pull requests too. A pull request
+without it is not merged. If you contribute for an employer, check first
+that they allow it.
+
 ## Pull requests
 
+- Leave the contributor licence agreement's line in the description (see
+  [above](#the-contributor-licence-agreement)).
 - One change per pull request. A lint sweep and a new feature in the same
   branch make both harder to review.
 - Describe what the change does and why the old behaviour was wrong. The

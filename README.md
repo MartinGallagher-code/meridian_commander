@@ -457,6 +457,14 @@ how the test harness is built, and what a pull request should look like.
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) is short and says what you would
 expect.
 
+Meridian Commander is under the GPL, and may also be offered under
+commercial licences. So that a contribution can be offered both ways, each
+pull request needs its author's agreement to the
+[contributor licence agreement](https://github.com/MartinGallagher-code/meridian_commander/blob/main/CLA.md);
+you keep the copyright in your work.
+[CONTRIBUTING.md](https://github.com/MartinGallagher-code/meridian_commander/blob/main/CONTRIBUTING.md#the-contributor-licence-agreement)
+says how.
+
 Found a security problem? Please report it privately —
 [SECURITY.md](SECURITY.md) says how, and describes what this program touches.
 
