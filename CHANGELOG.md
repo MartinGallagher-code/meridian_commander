@@ -12,6 +12,14 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [2.0.2] — 2026-12-17
+
+### Changed
+
+- **`CLAUDE.md` no longer links the private ticket board.** (ST-049) The
+  line that linked it now says the board is private and that only public
+  things are linked. Nothing in the program changes.
+
 ## [2.0.1] — 2026-12-15
 
 ### Added
@@ -1658,6 +1666,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[2.0.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.2...v2.0.0
 [1.31.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.1...v1.31.2
