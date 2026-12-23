@@ -676,6 +676,45 @@ def test_several_tagged_archives_each_get_a_folder(app, tmp_path, monkeypatch):
     assert app.left.selected == set()
 
 
+def test_extracting_again_asks_before_replacing_an_edit(app, tmp_path,
+                                                        monkeypatch):
+    """MC-045: the second x used to put the archive's copy over your edit."""
+    write_zip(str(tmp_path / "left" / "notes.zip"),
+              {"a.txt": "A", "b.txt": "B"})
+    app.left.refresh()
+    _point_at(app.left, "notes.zip")
+    _ScriptedDialogs(monkeypatch, prompt=[str(tmp_path / "right")])
+    app._extract()                              # nothing there: no question
+    out = tmp_path / "right" / "notes"
+    write(str(out / "a.txt"), "edited")
+    write(str(out / "b.txt"), "edited too")
+
+    scripted = _ScriptedDialogs(monkeypatch, prompt=[str(tmp_path / "right")],
+                                menu=["Skip all"])
+    app._extract()
+    assert [title for title, _ in scripted.menus] == ["Extract: already there"]
+    assert read(str(out / "a.txt")) == "edited"
+    assert read(str(out / "b.txt")) == "edited too"
+    assert app.message == f"Extracted to {out} -- 2 existing kept"
+
+    _ScriptedDialogs(monkeypatch, prompt=[str(tmp_path / "right")],
+                     menu=["Cancel"])
+    app._extract()
+    assert app.message == "Extract cancelled"
+    assert read(str(out / "a.txt")) == "edited"
+
+    # "All" covers every archive of the one extract.
+    write_tar(str(tmp_path / "left" / "notes.tar"), {"a.txt": "from tar"})
+    app.left.refresh()
+    app.left.selected = {"notes.zip", "notes.tar"}
+    scripted = _ScriptedDialogs(monkeypatch, prompt=[str(tmp_path / "right")],
+                                menu=["Overwrite all"])
+    app._extract()
+    assert len(scripted.menus) == 1
+    assert read(str(out / "a.txt")) in ("A", "from tar")
+    assert read(str(out / "b.txt")) == "B"
+
+
 def test_extract_with_no_archive_says_what_it_needs(app, monkeypatch):
     _point_at(app.left, "file.txt")
     scripted = _ScriptedDialogs(monkeypatch)

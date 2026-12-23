@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import configparser
 import os
+import re
 
 DEFAULT_CONFIG = """\
 ; Meridian Commander configuration.
@@ -122,10 +123,19 @@ def load() -> configparser.ConfigParser:
     ``InterpolationSyntaxError`` -- out of :func:`external_viewer`, which F3
     calls, so the file manager exited on a keystroke.
     """
+    try:
+        with open(config_path()) as f:
+            return _parse(f.read())
+    except OSError:
+        return _parse("")
+
+
+def _parse(text: str) -> configparser.ConfigParser:
+    """``text`` as :func:`load` reads it: past an error, what came before it."""
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        parser.read(config_path())
-    except (OSError, configparser.Error):
+        parser.read_string(text)
+    except configparser.Error:
         pass
     return parser
 
@@ -165,22 +175,99 @@ def colour_scheme() -> str:
     return (parser.get("ui", "scheme", fallback="") or "").strip() or "turbo"
 
 
+#: One ``key = value`` line: the key with its indent, the ``=`` or ``:`` with
+#: the spaces round it, and the value.
+_OPTION = re.compile(r"(\s*[^=:]*?)(\s*[=:][ \t]*)(.*)")
+
+
+def _with_setting(text: str, section: str, key: str, value: str) -> str:
+    """``text``, an INI file, with one setting changed and the rest as it was.
+
+    Line by line, because :mod:`configparser` cannot write back the comments
+    it read past.  The line that sets ``key`` gets the new value; a key that
+    is not there goes after the last setting of its section, and a section
+    that is not there at the end of the file.  Lines are told apart as
+    configparser does it: one indented deeper than the setting above it
+    carries that setting's value on, whatever it looks like.
+    """
+    lines = re.findall(r"[^\n]*\n|[^\n]+", text)
+    eol = "\r\n" if lines and lines[0].endswith("\r\n") else "\n"
+    if lines and not lines[-1].endswith("\n"):
+        lines[-1] += eol
+    current = option = None     # where the scan is
+    indent = 0
+    at = None                   # the line that sets key,
+    parts = None                # and that line, taken apart
+    carried: list[int] = []     # the lines that carry its old value on
+    last = None                 # the last line of the section with anything on
+    margin = ""                 # that line's indent, for a line added after it
+    for i, line in enumerate(lines):
+        bare = line.strip()
+        if not bare or bare[0] in "#;":
+            continue
+        lead = line[:len(line) - len(line.lstrip())]
+        if option is not None and len(lead) > indent:
+            if current == section:
+                last = i
+                if option == key and at is not None:
+                    carried.append(i)
+            continue
+        indent = len(lead)
+        header = configparser.ConfigParser.SECTCRE.match(bare)
+        found = _OPTION.match(line)
+        if header:
+            current, option = header.group("header"), None
+        elif found:
+            option = found.group(1).strip().lower()
+            if current == section and option == key and at is None:
+                at, parts = i, found
+        if current == section:
+            last, margin = i, lead
+    if at is not None and parts is not None:
+        name, equals, _ = parts.groups()
+        if equals[-1] in "=:":
+            equals += " "
+        lines[at] = f"{name}{equals}{value}".rstrip() + eol
+        for i in reversed(carried):
+            del lines[i]
+    elif last is not None:
+        lines.insert(last + 1, f"{margin}{key} = {value}".rstrip() + eol)
+    else:
+        lines += [eol] if lines else []
+        lines += [f"[{section}]{eol}", f"{key} = {value}".rstrip() + eol]
+    return "".join(lines)
+
+
 def _save_ui(key: str, value: str) -> bool:
     """Write one ``[ui]`` setting back, keeping the rest of the file.
 
-    Rewritten with :mod:`configparser` rather than by hand, which loses the
-    comments in the rest of the file -- so callers only touch it when the
-    setting actually changes, and a failure to write is reported instead of
-    raised: what was chosen from the menu is already in effect either way.
+    Comments, order and spacing included: only the setting's own line changes
+    (:func:`_with_setting`).  A file that is not there yet starts as the
+    commented defaults, as :func:`ensure_config` would write it.
+
+    The new text is read back before it is written, and has to say what the
+    old one said but for this setting.  A file too broken for that is left
+    alone rather than rewritten into something else, which is a failure to
+    save like any other: it is reported instead of raised, since what was
+    chosen from the menu is already in effect either way.
     """
-    parser = load()
-    if not parser.has_section("ui"):
-        parser.add_section("ui")
-    parser.set("ui", key, value)
     try:
         os.makedirs(config_dir(), mode=0o700, exist_ok=True)
+        try:
+            # newline="": a file with \r\n line ends keeps them.
+            with open(config_path(), newline="") as f:
+                text = f.read()
+        except FileNotFoundError:
+            text = DEFAULT_CONFIG
+        wanted = _parse(text)
+        if not wanted.has_section("ui"):
+            wanted.add_section("ui")
+        wanted.set("ui", key, value)
+        text = _with_setting(text, "ui", key, value)
+        if _parse(text) != wanted:
+            return False
         with _private_write(config_path()) as f:
-            parser.write(f)
+            f.write(text)
     except OSError:
         return False
     return True

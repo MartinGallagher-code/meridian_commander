@@ -50,16 +50,19 @@ every file under the inner one into both indexes under two different names and
 Sameness is decided by where the paths *are*, not by which object they arrived
 through: two panes on this machine hold two `LocalFileSystem` objects for one
 disk, and a check on object identity (which is the right question for "can this
-move be a rename?") misses exactly the case that matters. Paths are compared as
-written, so a symlink pointing back into the source is not caught — resolving
-one would mean asking a backend that may have no way to answer.
+move be a rename?") misses exactly the case that matters. On this machine a
+copy or a move also resolves links first, so a target that is a symbolic or hard
+link to its own source, or a directory reached through a link back into it, is
+refused too. On a remote pane paths are compared as written, so such a link is
+not caught there — resolving one would mean asking a backend that may have no
+way to answer.
 
 ## When the target is already there
 
-`F5` and `F6` ask before they replace anything. When a file of the same name
-is already where a copy is going, the transfer stops and shows both — the size
-and time of the one arriving and of the one already there, and which is newer —
-and asks:
+`F5` and `F6` ask before they replace anything, and so does `x` (extract). When
+a file of the same name is already where a copy is going, the transfer stops and
+shows both — the size and time of the one arriving and of the one already there,
+and which is newer — and asks:
 
 | Choice | Key | What it does |
 | --- | --- | --- |
@@ -82,11 +85,19 @@ is inside it is asked about one file at a time. Under a directory the copy made
 itself nothing can be in the way, so nothing is looked up there — on a remote
 pane that saves a round trip per file.
 
-A **move** that skips anything keeps its source. Within one filesystem a move is
+A **move** that skips anything keeps its source. Within one disk a move can be
 a rename, which every backend would otherwise carry out over an existing file
 without a word; it is asked about in the same way, and Skip leaves both where
 they were. `r` (rename) asks too, before giving a file a name another file
 already has.
+
+A move from one disk to another cannot be a rename — the system refuses it — so
+it is a copy, and the source is deleted once everything has been copied. If the
+copy fails, or you cancel it, the source is still there, whole. That holds in the
+foreground and in the background, whichever way the two panes were opened. (Over
+SFTP the server does not say that two disks are the reason it refused, so a move
+between two disks of one server through one connection is reported as failed,
+with the source untouched: copy it and delete the original.)
 
 `F9` does not ask: sync decides by age, and never deletes.
 

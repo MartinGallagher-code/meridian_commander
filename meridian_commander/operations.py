@@ -23,6 +23,8 @@ is what the other callers -- sync above all -- rely on.
 
 from __future__ import annotations
 
+import errno
+import os
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -112,8 +114,9 @@ def overlapping(src_fs: FileSystem, src: str,
     level deeper each time, until the disk is full.
 
     Paths are compared as written (normalised, not resolved), so a symlink
-    pointing back into the source is not caught -- that would mean resolving a
-    path through a backend that may have no way to do it.
+    pointing back into the source is not caught here -- that would mean
+    resolving a path through a backend that may have no way to do it.  On this
+    machine there is a way, and :func:`_leads_back` asks it.
     """
     if not same_place(src_fs, dst_fs):
         return False
@@ -122,6 +125,31 @@ def overlapping(src_fs: FileSystem, src: str,
     if source == target:
         return True
     return target.startswith(source.rstrip(dst_fs.sep) + dst_fs.sep)
+
+
+def _leads_back(src_fs: FileSystem, src: str,
+                dst_fs: FileSystem, dst: str) -> bool:
+    """Whether ``dst`` reaches ``src``, or the inside of it, through a link.
+
+    :func:`overlapping` for two local paths, with their links resolved.  A
+    target that is a symbolic link to the source -- or another hard link to
+    it -- has a name of its own, but opening it for writing empties the source
+    all the same, and a move would then delete what is left.  Only the local
+    disk can be asked; elsewhere the answer is no.
+    """
+    real = []
+    for fs, path in ((src_fs, src), (dst_fs, dst)):
+        local = getattr(fs, "local_path", None)
+        if local is None:
+            return False
+        real.append(os.path.realpath(local(path)))
+    source, target = real
+    if (target + os.sep).startswith(source.rstrip(os.sep) + os.sep):
+        return True
+    try:
+        return os.path.samefile(source, target)
+    except OSError:
+        return False        # nothing there yet
 
 
 def _noop_progress(current: int, total: int, label: str) -> None:
@@ -151,6 +179,8 @@ def copy_file(
     """
     if overlapping(src_fs, src, dst_fs, dst):
         raise OperationRefused(f"source and target are the same: {src}")
+    if _leads_back(src_fs, src, dst_fs, dst):
+        raise OperationRefused(f"{dst} is a link to the source, {src}")
 
     parent = dst_fs.dirname(dst)
     if parent and not dst_fs.exists(parent):
@@ -283,6 +313,9 @@ def copy_path(
         done = _copy_one(src_fs, src, entry, dst_fs, dst, progress, cancel,
                          care, checking)
         return [] if done else [src]
+    if _leads_back(src_fs, src, dst_fs, dst):
+        raise OperationRefused(
+            f"cannot copy {src} into itself: {dst} leads back into it")
 
     # Directory: recreate the tree on the destination side.  ``fresh`` holds
     # the directories this copy made, so nothing beneath them can be in the
@@ -417,6 +450,17 @@ def _split_rel(fs: FileSystem, rel: str) -> list[str]:
     return [p for p in rel.replace("\\", "/").split("/") if p]
 
 
+def _answered(dst: str, ask: ConflictCB) -> ConflictCB:
+    """``ask``, without asking again about ``dst``: Overwrite was the answer.
+
+    For a rename that turns out to have to be a copy.  Only ``dst`` itself has
+    been answered for; anything inside it is still asked about.
+    """
+    def on_conflict(target: str, source: DirEntry, existing: DirEntry) -> str:
+        return OVERWRITE if target == dst else ask(target, source, existing)
+    return on_conflict
+
+
 def move_path(
     src_fs: FileSystem,
     src: str,
@@ -434,7 +478,10 @@ def move_path(
     """Move a file or directory tree.
 
     When both sides are the same live filesystem this is a cheap rename;
-    otherwise it is a copy followed by deleting the source.
+    otherwise it is a copy followed by deleting the source.  One live
+    filesystem can still be several disks -- ``/tmp`` and ``/home`` -- and a
+    rename between two of those is refused by the system (``EXDEV``); that
+    move is a copy and a delete too, exactly as between two filesystems.
 
     Returns what :func:`copy_path` did not reproduce.  A move across
     filesystems that could not reproduce everything does **not** delete the
@@ -469,15 +516,20 @@ def move_path(
             # A directory in the way is not asked about: a rename onto a
             # directory that holds anything fails by itself, and says why.
             if (existing is not None
-                    and not (existing.is_dir and not existing.is_symlink)
-                    and on_conflict(dst, src_fs.stat(src), existing) != OVERWRITE):
-                report.kept.append(dst)
-                return [src]
+                    and not (existing.is_dir and not existing.is_symlink)):
+                if on_conflict(dst, src_fs.stat(src), existing) != OVERWRITE:
+                    report.kept.append(dst)
+                    return [src]
+                on_conflict = _answered(dst, on_conflict)
         parent = dst_fs.dirname(dst)
         if parent and not dst_fs.exists(parent):
             dst_fs.makedirs(parent)
-        src_fs.rename(src, dst)
-        return []
+        try:
+            src_fs.rename(src, dst)
+            return []
+        except OSError as exc:
+            if exc.errno != errno.EXDEV:
+                raise
 
     skipped = copy_path(src_fs, src, dst_fs, dst, progress, cancel,
                         on_conflict=on_conflict, keep_mode=keep_mode,
@@ -498,6 +550,9 @@ def copy_contents(
     progress: ProgressCB = _noop_progress,
     cancel: CancelCB = _noop_cancel,
     preserve_mtime: bool = False,
+    *,
+    on_conflict: ConflictCB | None = None,
+    report: TransferReport | None = None,
 ) -> list[str]:
     """Copy everything inside directory ``src`` into ``dst``, past failures.
 
@@ -508,10 +563,20 @@ def copy_contents(
     its device nodes, a zip's encrypted members -- and with ``copy_path`` the
     first of them ended the unpacking with everything after it left behind.
 
+    ``on_conflict`` is put every file that already exists before it is
+    replaced, and ``report`` lists the ones kept, as for :func:`copy_path`.
+
     Cancelling still stops the whole run: it raises
     :class:`OperationCancelled` as every other routine here does.
     """
+    care = _Care(on_conflict, False, False, preserve_mtime,
+                 report if report is not None else TransferReport())
+    checking = on_conflict is not None
     failed: list[str] = []
+    # As in copy_path: nothing can be in the way under a directory made here.
+    fresh: set[str] = set()
+    if checking and not dst_fs.exists(dst):
+        fresh.add("")
     dst_fs.makedirs(dst)
     for rel, node in _iter_tree(src_fs, src):
         if cancel():
@@ -519,12 +584,15 @@ def copy_contents(
         if rel == "":
             continue
         target = dst_fs.join(dst, *_split_rel(src_fs, rel))
+        check = checking and src_fs.dirname(rel) not in fresh
         try:
             if node.is_dir and not node.is_symlink:
+                if checking and not (check and dst_fs.exists(target)):
+                    fresh.add(rel)
                 dst_fs.makedirs(target)
             else:
-                copy_file(src_fs, src_fs.join(src, rel), dst_fs, target,
-                          progress, cancel, preserve_mtime=preserve_mtime)
+                _copy_one(src_fs, src_fs.join(src, rel), node, dst_fs, target,
+                          progress, cancel, care, check)
         except OperationCancelled:
             raise
         except Exception as exc:

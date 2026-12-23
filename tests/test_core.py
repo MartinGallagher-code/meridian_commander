@@ -1348,6 +1348,84 @@ def test_the_colour_scheme_defaults_and_round_trips(tmp_path, monkeypatch):
     assert open(config_mod.config_path()).read() == before
 
 
+def _config_file(tmp_path, monkeypatch, text=None):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    path = tmp_path / "meridian-commander" / "config.ini"
+    if text is not None:
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(text.encode())
+    return path
+
+
+def test_saving_a_setting_keeps_the_comments(tmp_path, monkeypatch):
+    """MC-046: a scheme change used to drop every comment in the file."""
+    from meridian_commander import config as config_mod
+
+    path = _config_file(tmp_path, monkeypatch)
+    config_mod.ensure_config()
+    assert config_mod.save_scheme("mono") is True
+    assert path.read_text() == config_mod.DEFAULT_CONFIG.replace(
+        "scheme = turbo", "scheme = mono")
+    assert config_mod.save_editor("vim") is True
+    assert config_mod.save_editor("") is True
+    assert config_mod.save_scheme("turbo") is True
+    assert path.read_text() == config_mod.DEFAULT_CONFIG
+
+
+def test_a_setting_saved_before_there_is_a_file_brings_the_defaults(
+        tmp_path, monkeypatch):
+    from meridian_commander import config as config_mod
+
+    path = _config_file(tmp_path, monkeypatch)
+    assert config_mod.save_scheme("mono") is True
+    assert path.read_text() == config_mod.DEFAULT_CONFIG.replace(
+        "scheme = turbo", "scheme = mono")
+    assert path.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.parametrize("before, after", [
+    # No such key: after the section's last setting, not in the next one's
+    # introduction.
+    ("[ui]\n; panes\npanes = 2\n\n; next\n[plugins]\ndirs =\n",
+     "[ui]\n; panes\npanes = 2\nscheme = mono\n\n; next\n[plugins]\ndirs =\n"),
+    # Only a section, or none, or nothing; and a last line left open.
+    ("[ui]", "[ui]\nscheme = mono\n"),
+    ("; mine\n[plugins]\ndirs = /x",
+     "; mine\n[plugins]\ndirs = /x\n\n[ui]\nscheme = mono\n"),
+    ("", "[ui]\nscheme = mono\n"),
+    # Written another way: kept that way.
+    ("[ui]\n  Scheme:turbo\n  panes = 1\n",
+     "[ui]\n  Scheme: mono\n  panes = 1\n"),
+    ("[ui]\r\nscheme   =  turbo\r\n; c\r\n",
+     "[ui]\r\nscheme   =  mono\r\n; c\r\n"),
+    ("[ui]\n  panes = 1\n  [plugins]\n  dirs =\n",
+     "[ui]\n  panes = 1\n  scheme = mono\n  [plugins]\n  dirs =\n"),
+    # The same key elsewhere, commented out, or inside another's value.
+    ("[plugin:x]\nscheme = a\n[ui]\n;scheme = b\neditor = vi\n  scheme = c\n",
+     "[plugin:x]\nscheme = a\n[ui]\n;scheme = b\neditor = vi\n  scheme = c\n"
+     "scheme = mono\n"),
+    # An old value that ran on goes whole; the comment inside it stays.
+    ("[ui]\nscheme = tur\n  bo\n; c\n\n  more\npanes = 1\n",
+     "[ui]\nscheme = mono\n; c\n\npanes = 1\n"),
+])
+def test_only_the_setting_itself_changes(tmp_path, monkeypatch, before, after):
+    from meridian_commander import config as config_mod
+
+    path = _config_file(tmp_path, monkeypatch, before)
+    assert config_mod.save_scheme("mono") is True
+    assert path.read_bytes().decode() == after
+    assert config_mod.colour_scheme() == "mono"
+
+
+def test_a_file_too_broken_to_edit_is_left_alone(tmp_path, monkeypatch):
+    from meridian_commander import config as config_mod
+
+    broken = "no section here\n[ui]\nscheme = turbo\n"
+    path = _config_file(tmp_path, monkeypatch, broken)
+    assert config_mod.save_scheme("mono") is False
+    assert path.read_text() == broken
+
+
 def test_a_blank_scheme_setting_falls_back(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     from meridian_commander import config as config_mod
