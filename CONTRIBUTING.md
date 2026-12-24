@@ -120,6 +120,8 @@ spend a cycle on them again:
 
 - **The drain thread gave up too early.** It does not: the faulthandler dump
   shows it idle in `select()`, being told the master has nothing to read.
+  (That thread was replaced by a process in 2.0.4, for a hang on Linux;
+  whether that also cures macOS has not been tried.)
 - **ncurses was asking the terminal how big it was.** A fresh pty is 0×0, and
   ncurses that cannot get a size from `TIOCGWINSZ` writes the `u7`
   cursor-position query and waits for a reply nobody will send.

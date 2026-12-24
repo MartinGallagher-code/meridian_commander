@@ -10,17 +10,17 @@ mock it happened to call.
 
 from __future__ import annotations
 
+import atexit
 import curses
 import fcntl
 import io
 import os
 import pty
-import select
 import struct
+import subprocess
 import sys
 import tarfile
 import termios
-import threading
 import zipfile
 import zlib
 from xml.sax.saxutils import escape
@@ -222,38 +222,63 @@ class _FakeRemoteBackend(LocalFileSystem):
 # overflowing it produces, so only a real window can catch a regression in the
 # code that guards against them.
 
-def _drain(fd: int, stop) -> None:
-    """Read and throw away everything written to a pseudo-terminal.
+#: What the process at the other end of the pseudo-terminal runs: read and
+#: throw away everything, until the terminal is gone.
+#:
+#: Linux reports a vanished slave as ``EIO``.  macOS reports it as an ordinary
+#: end-of-file and keeps reporting it, so an empty read neither ends the loop
+#: nor may be spun on; `_close_terminal` ends the process there.
+_DRAIN = """
+import os, time
+while True:
+    try:
+        if not os.read(0, 65536):
+            time.sleep(0.05)
+    except OSError:
+        break
+"""
 
-    Without this the screens below deadlock: curses writes the whole picture
-    to the terminal, nothing is reading the other end, and once the pipe
-    buffer fills the write blocks for ever.  A blank screen fitted; a screen
-    with a painted background does not, which is a property of the terminal
-    rather than of the code under test.
+#: The pseudo-terminal every screen is drawn on, and the process emptying it.
+_terminal: tuple[int, subprocess.Popen] | None = None
 
-    Because the writer cannot recover once that happens -- it is blocked
-    inside curses, below any Python that could notice -- this loop stops for
-    exactly one reason: the master is gone, so there is nothing left that
-    could block.  In particular a zero-length read is *not* treated as the
-    end.  On Linux a pty master signals a vanished slave with ``EIO``, so an
-    empty read there means only "nothing to read this time"; returning on it
-    retired the drain while the terminal was still live, and the next screen
-    large enough to fill the buffer then hung the whole run.
 
-    macOS reports that same vanished slave as an ordinary end-of-file, and
-    keeps reporting it: the master stays readable and every read comes back
-    empty.  So an empty read cannot end the loop and cannot be spun on
-    either -- wait out the same interval as ``select`` would have, and leave
-    ending the loop to the stop flag, which teardown sets.
+def _terminal_slave() -> int:
+    """The pseudo-terminal's near end, opened the first time it is asked for.
+
+    Something has to read the other end: curses writes the whole picture, and
+    once the terminal's buffer is full the write blocks for ever.  It has to
+    be another *process*.  A thread did it once and hung CI now and then
+    (MC-047): ``initscr()`` on a curses that has already started repaints the
+    last screen without letting go of the GIL, so when that picture filled the
+    buffer the thread could not run, and each waited for the other.
+
+    One terminal serves the whole run, because starting a process for each of
+    several hundred screens would cost more than the tests do.
     """
-    while not stop.is_set():
-        try:
-            if not select.select([fd], [], [], 0.05)[0]:
-                continue
-            if not os.read(fd, 65536):
-                stop.wait(0.05)
-        except OSError:
-            return
+    global _terminal
+    if _terminal is None:
+        master, slave = pty.openpty()
+        reader = subprocess.Popen([sys.executable, "-S", "-E", "-c", _DRAIN],
+                                  stdin=master, stdout=subprocess.DEVNULL,
+                                  start_new_session=True)
+        os.close(master)
+        _terminal = slave, reader
+        atexit.register(_close_terminal)
+    slave, reader = _terminal
+    # Without it the next large picture would hang, below any Python that
+    # could say why.
+    assert reader.poll() is None, "the process emptying the pty has ended"
+    return slave
+
+
+def _close_terminal() -> None:
+    global _terminal
+    if _terminal is not None:
+        slave, reader = _terminal
+        _terminal = None
+        os.close(slave)
+        reader.kill()
+        reader.wait()
 
 
 #: Whether a real curses screen can be put on a pseudo-terminal here.
@@ -270,7 +295,8 @@ def _drain(fd: int, stop) -> None:
 #:
 #: * *The drain gave up too early.*  It does read on; the faulthandler dump
 #:   shows it idle in ``select()`` with the master reporting nothing to read,
-#:   not stopped.
+#:   not stopped.  (That thread is a process now, see `_terminal_slave`; whether
+#:   that also cures macOS has not been tried.)
 #: * *ncurses was asking the terminal how big it was.*  A fresh pty is 0x0,
 #:   and ncurses that cannot get a size from ``TIOCGWINSZ`` will write the
 #:   "u7" cursor-position query and wait for a reply nobody is there to
@@ -324,7 +350,7 @@ def with_curses_screen(rows: int, cols: int, fn, colours: int | None = None):
     if not CURSES_SCREENS:
         pytest.skip("a curses screen on a pty deadlocks on this platform; "
                     "set MERIDIAN_CURSES_TESTS=1 to try anyway")
-    master, slave = pty.openpty()
+    slave = _terminal_slave()
     # Tell the pty how big it is before curses asks. A fresh one is 0x0, and
     # ncurses that cannot get a size out of TIOCGWINSZ falls back to asking
     # the terminal itself: it writes the "u7" cursor-position query and waits
@@ -334,9 +360,6 @@ def with_curses_screen(rows: int, cols: int, fn, colours: int | None = None):
     # again. With a real size there is nothing to ask.
     fcntl.ioctl(slave, termios.TIOCSWINSZ,
                 struct.pack("HHHH", rows, cols, 0, 0))
-    stop = threading.Event()
-    reader = threading.Thread(target=_drain, args=(master, stop), daemon=True)
-    reader.start()
     saved_out, saved_in = os.dup(1), os.dup(0)
     saved_term = os.environ.get("TERM")
     os.environ["TERM"] = "xterm-256color"
@@ -367,23 +390,10 @@ def with_curses_screen(rows: int, cols: int, fn, colours: int | None = None):
             if colours is not None:
                 curses.COLORS = saved_colours
             curses.endwin()
-        stop.set()
-        reader.join(timeout=5)
         os.dup2(saved_out, 1)
         os.dup2(saved_in, 0)
-        closing = [saved_out, saved_in, slave]
-        # Closing the master out from under a reader that is still selecting
-        # on it hands that thread a stale descriptor, and the very next
-        # openpty() is entitled to the number it just gave up -- so the
-        # straggler would sit and eat the *next* screen's output.  The loop
-        # wakes every 50ms, so failing to join inside five seconds means it is
-        # wedged rather than slow; leak the descriptor to it instead.  A
-        # handful of leaked fds in a test process is cheap next to a thread
-        # quietly reading someone else's terminal.
-        if not reader.is_alive():
-            closing.append(master)
-        for fd in closing:
-            os.close(fd)
+        os.close(saved_out)
+        os.close(saved_in)
         if saved_term is None:
             os.environ.pop("TERM", None)
         else:
