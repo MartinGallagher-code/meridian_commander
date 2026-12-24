@@ -11,6 +11,10 @@ Press **`C`** for the configuration menu:
   owner columns (below); `[autosync]` says how often auto-sync looks
   (below); plug-ins read their settings from
   `[plugin:<name>]` sections; `[plugins] dirs` adds extra plug-in directories.
+  A choice made from the **Options** menu changes its own line in the file and
+  nothing else, so your comments and layout stay. If the file has an error in
+  it that keeps the setting from being changed safely, the file is left as it
+  is and the status line says the choice could not be saved.
 - **Edit a plug-in file** lists every discovered plug-in file (built-in and
   user) and opens the chosen one in the editor.
 - **Open user plug-in folder in this pane** jumps the pane to

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import curses
+import errno
 import os
 import threading
 import time
@@ -452,6 +453,29 @@ def test_a_local_move_is_a_rename(app, tmp_path, monkeypatch, ran):
     assert job.state == DONE
     assert read(str(tmp_path / "right" / "mv.txt")) == "m"
     assert not (tmp_path / "left" / "mv.txt").exists()
+
+
+def test_a_local_move_between_two_disks_is_a_copy(app, tmp_path, monkeypatch,
+                                                  ran):
+    """MC-044: the shared backend made it a rename, which failed outright."""
+    def refuse(src, dst):
+        raise OSError(errno.EXDEV, "Invalid cross-device link", src, None, dst)
+
+    monkeypatch.setattr(os, "rename", refuse)
+    write(str(tmp_path / "left" / "tree" / "f.txt"), "new")
+    write(str(tmp_path / "left" / "file.txt"), "new")
+    app.left.refresh()
+    app.left.selected = {"tree", "file.txt"}
+    _background(app, monkeypatch, tmp_path, ["Skip"])
+    app._move()
+    job = app.jobs.jobs[0]
+    assert (job.state, job.errors) == (DONE, [])
+    assert read(str(tmp_path / "right" / "tree" / "f.txt")) == "new"
+    assert not (tmp_path / "left" / "tree").exists()
+    # The one that was already there was skipped, so its source stays.
+    assert read(str(tmp_path / "right" / "file.txt")) == "right"
+    assert read(str(tmp_path / "left" / "file.txt")) == "new"
+    assert job.note == "1 existing kept, source kept"
 
 
 def test_a_queued_job_says_it_waits(app, tmp_path, monkeypatch):

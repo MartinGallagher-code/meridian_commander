@@ -76,7 +76,8 @@ SECTIONS = (
         ("x",
          "extract the archive under the cursor (or the tagged ones) into "
          "the other pane, each in a folder of its own; F5/F6 into a pane "
-         "that is inside an archive add the files to it"),
+         "that is inside an archive add the files to it.  A file already "
+         "there is asked about first, as a copy asks"),
         ("f",
          "find files: browsable results (view/edit/goto); p there, or "
          "Command>Find files to pane, lists every hit in this pane by its "

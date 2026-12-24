@@ -12,6 +12,33 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [2.0.3] — 2026-12-23
+
+### Fixed
+
+- **A move between two disks works when both panes share one backend.**
+  (MC-044) A background move between two local panes, and a foreground one
+  after `=`, was always a rename, which the system refuses from one disk to
+  another (`Invalid cross-device link`). It is now a copy followed by deleting
+  the source, with the same questions, permissions and links as a move between
+  two different panes; the source stays if the copy fails or is cancelled. A
+  move the system can rename is still a rename.
+- **A copy or move onto a link to its own source is refused.** (MC-044) On the
+  local disk, a target that was a symbolic or hard link to the source emptied
+  it when it was opened for writing, and a move then deleted it.
+- **Extract (`x`) asks before it replaces a file.** (MC-045) Extracting an
+  archive a second time used to put its files over your edits without a word.
+  It now asks with the copy's own dialog and choices, and the status line says
+  how many existing files were kept.
+- **Choosing something from the Options menu keeps the comments in
+  `config.ini`.** (MC-046) Only the setting's own line changes; the whole file
+  used to be rewritten without its comments. A choice made before there is a
+  file writes the commented defaults with it. A file with an error that keeps
+  the setting from being changed safely is now left alone, and the status line
+  says the choice could not be saved.
+- **`--help` and the full-screen shell's refusal name SSH.** (MC-046) Both
+  spoke of SFTP alone, though SSH panes work too.
+
 ## [2.0.2] — 2026-12-17
 
 ### Changed
@@ -1666,6 +1693,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[2.0.3]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/MartinGallagher-code/meridian_commander/compare/v1.31.2...v2.0.0

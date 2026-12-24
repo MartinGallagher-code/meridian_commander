@@ -172,13 +172,19 @@ pane, and with several archives tagged it unpacks them all. Each lands in a
 folder of its own under the directory you give, named after the archive —
 unless everything in it is already inside one folder, which is then the folder
 that lands, so `project.zip` holding `project/` arrives as `project/` and not
-`project/project/`. Files keep the dates the archive gives them. A member that
+`project/project/`. Files keep the dates the archive gives them. A file that is
+already there is never replaced without asking: `x` stops with the same
+question and the same choices as a copy (overwrite, skip, overwrite if older,
+for one or for all, or cancel — see
+[When the target is already there](transfers.md#when-the-target-is-already-there)),
+so extracting an archive a second time does not undo what you have edited
+since. An "all" answer covers every archive of that extract. A member that
 will not come out — a symlink in a tar pointing somewhere outside it, a device
 node — is listed when the rest are done, rather than stopping them.
 
 **Changing an archive** works the same way as changing a directory. Open the
-archive in one pane and `F5`/`F6` from the other add files to it — a file of
-the same name is replaced — and inside it `F8` deletes, `r` renames, and `F7`
+archive in one pane and `F5`/`F6` from the other add files to it — asking before
+a file of the same name is replaced — and inside it `F8` deletes, `r` renames, and `F7`
 (new directory), `n` (new file), saving from the editor and extracting into
 the pane with `x` all work as they do anywhere else. Neither format can be changed in place, so the archive is rewritten,
 and that is done carefully:

@@ -297,8 +297,10 @@ class TransferConflicts:
 
     One per transfer: an "all" answer holds for the rest of it -- every item
     tagged, and everything inside a directory being copied -- and for nothing
-    after it.  Handed to :func:`~meridian_commander.operations.copy_path` and
-    :func:`~meridian_commander.operations.move_path` as their ``on_conflict``.
+    after it.  Handed to :func:`~meridian_commander.operations.copy_path`,
+    :func:`~meridian_commander.operations.move_path` and
+    :func:`~meridian_commander.operations.copy_contents` as their
+    ``on_conflict``.
     """
 
     def __init__(self, stdscr, verb: str) -> None:
@@ -2240,7 +2242,7 @@ class App:
         this gives a program the whole real terminal instead -- its full
         width, its true colour and its own mouse handling.
         For a local pane this is a shell with the working directory set to the
-        pane's path.  For an SFTP pane it opens an interactive ``ssh`` session
+        pane's path.  For an SFTP or SSH pane it opens an interactive ``ssh`` session
         into the same remote directory.  FTP has no shell, so it is declined.
         """
         panel = self.active
@@ -2255,7 +2257,8 @@ class App:
             cmd = self._ssh_argv(fs, remote)
         else:
             dialogs.message(self.stdscr, "Terminal",
-                            "A terminal is only available for local or SFTP panes.")
+                            "A terminal is only available for local, SFTP "
+                            "or SSH panes.")
             return
 
         banner = (f"\n[Meridian Commander] Shell in {fs.label()}:{panel.path}\n"
@@ -3931,7 +3934,8 @@ class App:
         difference between ``project.zip`` arriving as ``project/`` and as
         ``project/project/``, and between a zip of loose files arriving in a
         folder and scattering itself through a directory that already has
-        things in it.  Files keep the dates the archive gives them.
+        things in it.  Files keep the dates the archive gives them, and one
+        that is already there is asked about, as a copy asks.
         """
         src_panel = self.active
         dst_panel = self.other
@@ -3962,6 +3966,8 @@ class App:
         failed: list[str] = []
         landed: list[str] = []
         cancelled = False
+        report = TransferReport()
+        conflicts = TransferConflicts(self.stdscr, "Extract")
         try:
             with dst_fs.batch():
                 for i, entry in enumerate(archives):
@@ -3973,7 +3979,7 @@ class App:
                     try:
                         target, problems = self._extract_one(
                             src_panel.fs, src_panel.path_of(entry),
-                            dst_fs, dest, dlg)
+                            dst_fs, dest, dlg, conflicts, report)
                     except OperationCancelled:
                         cancelled = True
                         break
@@ -3999,6 +4005,7 @@ class App:
                                if len(failed) > 8 else ""),
                             error=True)
         note = f" -- {len(failed)} problem(s)" if failed else ""
+        note += self._transfer_note(report, move=False)
         if cancelled:
             self._set_message("Extract cancelled")
         elif not landed:
@@ -4011,8 +4018,10 @@ class App:
 
     @staticmethod
     def _extract_one(src_fs: FileSystem, path: str, dst_fs: FileSystem,
-                     dest: str, dlg) -> tuple[str, list[str]]:
-        """Unpack one archive under ``dest``.
+                     dest: str, dlg, conflicts: TransferConflicts,
+                     report: TransferReport) -> tuple[str, list[str]]:
+        """Unpack one archive under ``dest``, asking ``conflicts`` first
+        about each file already there and listing those kept in ``report``.
 
         Returns the folder it landed in and the members that would not come
         out -- the rest still come.  An archive that will not open raises.
@@ -4027,7 +4036,8 @@ class App:
                 stem = archive_stem(src_fs.basename(path))
                 into = target = dst_fs.join(dest, stem)
             problems = copy_contents(source, "/", dst_fs, into, dlg.update,
-                                     dlg.cancelled, preserve_mtime=True)
+                                     dlg.cancelled, preserve_mtime=True,
+                                     on_conflict=conflicts, report=report)
         finally:
             source.close()
         return target, problems
@@ -4735,7 +4745,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="meridian-commander",
         description="A two-pane terminal file manager (Midnight Commander style) "
-                    "with local + SFTP/FTP browsing, copy/move/sync, viewer and editor.",
+                    "with local + SFTP/SSH/FTP browsing, copy/move/sync, viewer and "
+                    "editor.",
         # Raw description formatting keeps --version's line breaks intact.
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

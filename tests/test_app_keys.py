@@ -718,7 +718,15 @@ def test_the_full_screen_shell_is_declined_for_ftp(app, monkeypatch):
     app.left.fs = _FtpLike()
     scripted = _ScriptedDialogs(monkeypatch)
     app.handle_key(ord("!"))
-    assert "only available for local or SFTP" in scripted.last_message
+    assert "only available for local, SFTP or SSH" in scripted.last_message
+
+
+def test_help_names_every_kind_of_remote_pane(capsys):
+    from meridian_commander.app import main
+
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    assert "SFTP/SSH/FTP" in capsys.readouterr().out
 
 
 def test_a_shell_that_will_not_start_is_reported(app, monkeypatch):

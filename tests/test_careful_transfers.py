@@ -10,6 +10,7 @@ its execute bit -- and a link was copied as the file it pointed at.
 from __future__ import annotations
 
 import curses
+import errno
 import os
 import stat as stat_mod
 import time
@@ -29,7 +30,10 @@ from meridian_commander.operations import (
     OVERWRITE,
     SKIP,
     OperationCancelled,
+    OperationRefused,
     TransferReport,
+    copy_contents,
+    copy_file,
     copy_path,
     move_path,
 )
@@ -398,6 +402,191 @@ def test_a_move_between_filesystems_keeps_a_source_it_skipped(tmp_path):
 
 
 # -- the conflict policy -------------------------------------------------------
+
+# -- one backend, two disks (MC-044) --------------------------------------------
+
+class _TwoDisks(LocalFileSystem):
+    """The local disk, refusing every rename as one between two disks is."""
+
+    def rename(self, src, dst):
+        raise OSError(errno.EXDEV, "Invalid cross-device link", src, None, dst)
+
+
+def test_a_move_between_two_disks_copies_and_deletes(tmp_path):
+    fs = _TwoDisks()
+    _exec_file(tmp_path / "tree" / "bin" / "run.sh")
+    os.symlink("bin", tmp_path / "tree" / "alias")
+    os.symlink("nowhere", tmp_path / "tree" / "dangling")
+    report = TransferReport()
+    assert move_path(fs, str(tmp_path / "tree"), fs,
+                     str(tmp_path / "far" / "tree"), on_conflict=_Answers(),
+                     keep_mode=True, links=True, report=report) == []
+    assert not (tmp_path / "tree").exists()
+    far = tmp_path / "far" / "tree"
+    assert _mode(far / "bin" / "run.sh") == 0o755
+    assert os.readlink(far / "alias") == "bin"
+    assert os.readlink(far / "dangling") == "nowhere"
+    assert report == TransferReport()
+
+
+def test_a_link_moves_between_two_disks_as_a_link(tmp_path):
+    fs = _TwoDisks()
+    write(str(tmp_path / "real" / "f"), "kept")
+    os.symlink(str(tmp_path / "real"), tmp_path / "link")
+    assert move_path(fs, str(tmp_path / "link"), fs, str(tmp_path / "moved"),
+                     links=True) == []
+    assert not os.path.lexists(tmp_path / "link")
+    assert os.readlink(tmp_path / "moved") == str(tmp_path / "real")
+    assert read(str(tmp_path / "real" / "f")) == "kept"
+
+
+def test_a_move_between_two_disks_collects_its_source_when_asked(tmp_path):
+    fs = _TwoDisks()
+    write(str(tmp_path / "a"), "A")
+    deferred: list[str] = []
+    move_path(fs, str(tmp_path / "a"), fs, str(tmp_path / "b"),
+              deferred=deferred)
+    assert deferred == [str(tmp_path / "a")]
+    assert read(str(tmp_path / "a")) == read(str(tmp_path / "b")) == "A"
+
+
+def test_a_move_whose_copy_fails_or_is_cancelled_keeps_its_source(tmp_path):
+    class FullDisk(_TwoDisks):
+        def open_write(self, path):
+            if path.endswith("z"):
+                raise OSError(errno.ENOSPC, "No space left on device")
+            return super().open_write(path)
+
+    fs = FullDisk()
+    write(str(tmp_path / "tree" / "a"), "A")
+    write(str(tmp_path / "tree" / "z"), "Z")
+    with pytest.raises(OSError, match="No space left"):
+        move_path(fs, str(tmp_path / "tree"), fs, str(tmp_path / "far"))
+    with pytest.raises(OperationCancelled):
+        move_path(_TwoDisks(), str(tmp_path / "tree" / "a"), fs,
+                  str(tmp_path / "b"), cancel=lambda: True)
+    two = _TwoDisks()
+    with pytest.raises(OperationCancelled):
+        move_path(two, str(tmp_path / "tree" / "a"), two,
+                  str(tmp_path / "b"), cancel=lambda: True)
+    assert read(str(tmp_path / "tree" / "a")) == "A"
+    assert read(str(tmp_path / "tree" / "z")) == "Z"
+    assert not (tmp_path / "b").exists()
+
+
+def test_a_move_between_two_disks_asks_once_and_heeds_skip(tmp_path):
+    fs = _TwoDisks()
+    write(str(tmp_path / "a"), "new")
+    write(str(tmp_path / "b"), "old")
+    keep = _Answers(SKIP)
+    assert move_path(fs, str(tmp_path / "a"), fs, str(tmp_path / "b"),
+                     on_conflict=keep) == [str(tmp_path / "a")]
+    assert read(str(tmp_path / "b")) == "old"
+    replace = _Answers(OVERWRITE)      # a second question would find no answer
+    assert move_path(fs, str(tmp_path / "a"), fs, str(tmp_path / "b"),
+                     on_conflict=replace) == []
+    assert replace.asked == ["b"]
+    assert read(str(tmp_path / "b")) == "new"
+    assert not (tmp_path / "a").exists()
+
+
+def test_a_yes_to_a_linked_directory_is_not_a_yes_to_its_files(tmp_path):
+    fs = _TwoDisks()
+    write(str(tmp_path / "tree" / "f"), "new")
+    write(str(tmp_path / "real" / "f"), "old")
+    os.symlink("real", tmp_path / "far")
+    answers = _Answers(OVERWRITE, SKIP)
+    left = move_path(fs, str(tmp_path / "tree"), fs, str(tmp_path / "far"),
+                     on_conflict=answers)
+    assert answers.asked == ["far", "f"]
+    assert left == [str(tmp_path / "tree" / "f")]
+    assert read(str(tmp_path / "real" / "f")) == "old"
+    assert read(str(tmp_path / "tree" / "f")) == "new"
+
+
+def test_a_move_on_one_disk_is_still_a_rename(fs, tmp_path):
+    write(str(tmp_path / "a"), "A")
+    inode = os.stat(tmp_path / "a").st_ino
+    move_path(fs, str(tmp_path / "a"), fs, str(tmp_path / "b"))
+    assert os.stat(tmp_path / "b").st_ino == inode
+
+
+def test_a_rename_refused_for_another_reason_is_not_a_copy(tmp_path):
+    class Refusing(LocalFileSystem):
+        def rename(self, src, dst):
+            raise PermissionError(errno.EACCES, "Permission denied")
+
+    fs = Refusing()
+    write(str(tmp_path / "a"), "A")
+    with pytest.raises(PermissionError):
+        move_path(fs, str(tmp_path / "a"), fs, str(tmp_path / "b"))
+    assert read(str(tmp_path / "a")) == "A" and not (tmp_path / "b").exists()
+
+
+@pytest.mark.parametrize("other", [_TwoDisks, None])
+def test_a_target_linked_to_its_source_does_not_empty_it(tmp_path, other):
+    """Opening the target would truncate the source, and the move delete it."""
+    src_fs = _TwoDisks()
+    dst_fs = LocalFileSystem() if other is None else src_fs
+    write(str(tmp_path / "a"), "precious")
+    os.symlink("a", tmp_path / "soft")
+    os.link(tmp_path / "a", tmp_path / "hard")
+    for name in ("soft", "hard"):
+        with pytest.raises(OperationRefused, match="link to the source"):
+            move_path(src_fs, str(tmp_path / "a"), dst_fs,
+                      str(tmp_path / name))
+    write(str(tmp_path / "tree" / "sub" / "f"), "precious")
+    os.symlink("tree", tmp_path / "same")
+    os.symlink("tree/sub", tmp_path / "inside")
+    for name in ("same", "inside"):
+        with pytest.raises(OperationRefused, match="leads back into it"):
+            move_path(src_fs, str(tmp_path / "tree"), dst_fs,
+                      str(tmp_path / name))
+    assert read(str(tmp_path / "a")) == "precious"
+    assert read(str(tmp_path / "tree" / "sub" / "f")) == "precious"
+
+
+def test_only_local_paths_are_resolved(tmp_path):
+    class Remote(LocalFileSystem):
+        scheme = "sftp"
+        local_path = None
+
+    write(str(tmp_path / "a"), "A")
+    copy_file(Remote(), str(tmp_path / "a"), LocalFileSystem(),
+              str(tmp_path / "b"))
+    assert read(str(tmp_path / "b")) == "A"
+
+
+# -- unpacking over what is there (MC-045) ---------------------------------------
+
+def test_unpacking_asks_only_where_something_is_there(tmp_path):
+    src, dst = tmp_path / "src", tmp_path / "dst"
+    for name in ("top", "old/f", "new/f"):
+        write(str(src / name), "archive")
+    write(str(dst / "top"), "mine")
+    write(str(dst / "old" / "f"), "mine")
+    answers = _Answers(OVERWRITE, SKIP)
+    report = TransferReport()
+    assert copy_contents(LocalFileSystem(), str(src), LocalFileSystem(), str(dst),
+                         on_conflict=answers, report=report) == []
+    assert len(answers.asked) == 2 and len(report.kept) == 1
+    assert sorted(read(str(dst / n)) for n in ("top", "old/f")) == \
+        ["archive", "mine"]
+    assert read(str(dst / "new" / "f")) == "archive"
+
+    # Into a directory of its own nothing is there, so nothing is asked.
+    assert copy_contents(LocalFileSystem(), str(src), LocalFileSystem(),
+                         str(tmp_path / "own"), on_conflict=_Answers()) == []
+
+
+def test_cancelling_at_the_question_stops_the_unpacking(fs, tmp_path):
+    write(str(tmp_path / "src" / "f"), "archive")
+    write(str(tmp_path / "dst" / "f"), "mine")
+    with pytest.raises(OperationCancelled):
+        copy_contents(fs, str(tmp_path / "src"), fs, str(tmp_path / "dst"),
+                      on_conflict=_Answers(OperationCancelled()))
+    assert read(str(tmp_path / "dst" / "f")) == "mine"
+
 
 def _entry(mtime):
     return DirEntry(name="f", is_dir=False, size=10, mtime=mtime)

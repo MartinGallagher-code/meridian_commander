@@ -160,7 +160,7 @@ accelerator letters, green buttons and drop shadows under every dialog — the
   it. Browse, tag and copy files out with `F5` exactly as from a directory,
   copy and move files *in* from the other pane, and delete or rename inside
   it; Backspace at the top comes back out. `x` extracts a whole archive into
-  the other pane in one go. Stdlib-only.
+  the other pane in one go, asking before it replaces a file. Stdlib-only.
 - **Run files** — press Enter on a shell script, a Python file, anything with
   a `#!` line, or any executable, and it *runs* (also **File ▸ Run…** and the
   right-click menu). A small dialog takes arguments — Esc there cancels, so
