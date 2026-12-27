@@ -12,6 +12,19 @@ day the version was cut.
 From 1.5.0 on, every pull request into `main` moves the version and adds its
 own section here, so not every version below is published to PyPI.
 
+## [2.0.4] — 2026-12-24
+
+The tests only; the program is unchanged.
+
+### Fixed
+
+- **The test suite no longer hangs now and then on Linux.** (MC-047) A CI job
+  sometimes stopped inside `curses.initscr()` until its 15 minutes ran out.
+  On a curses that has already started, `initscr()` repaints the last screen
+  while holding the GIL, and the thread that emptied the pseudo-terminal
+  could not run, so once the terminal's buffer was full each waited for the
+  other. A process empties it now.
+
 ## [2.0.3] — 2026-12-23
 
 ### Fixed
@@ -1693,6 +1706,7 @@ version, so not every version is published or tagged, and the link of one
 that never is points at nothing; its section above still says what changed.
 -->
 
+[2.0.4]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/MartinGallagher-code/meridian_commander/compare/v2.0.0...v2.0.1
